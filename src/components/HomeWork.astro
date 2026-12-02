@@ -1,0 +1,31 @@
+---
+// Home page teaser: three projects from /work (featured first, then one per pillar where possible).
+import WorkCard from "./WorkCard.astro";
+import { visibleProjects } from "../data/work";
+
+const picks = [
+  ...visibleProjects.filter((p) => p.featured),
+  ...visibleProjects.filter((p) => !p.featured && p.pillar === "software-ai").slice(0, 1),
+  ...visibleProjects.filter((p) => !p.featured && p.pillar === "social-media").slice(0, 1),
+  ...visibleProjects.filter((p) => !p.featured),
+].filter((p, i, all) => all.findIndex((q) => q.slug === p.slug) === i).slice(0, 3);
+---
+
+{
+  picks.length > 0 && (
+    <section class="section" aria-labelledby="home-work-title">
+      <div class="container">
+        <div class="home-head">
+          <div>
+            <p class="eyebrow">Our Work</p>
+            <h2 id="home-work-title">Real projects, real results</h2>
+          </div>
+          <a href="/work" class="btn btn-ghost">See all our work</a>
+        </div>
+        <div class="work-grid">
+          {picks.map((p) => <WorkCard project={p} />)}
+        </div>
+      </div>
+    </section>
+  )
+}

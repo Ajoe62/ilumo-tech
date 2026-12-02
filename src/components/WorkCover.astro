@@ -1,0 +1,70 @@
+---
+// One consistent frame for every project thumbnail: brand backdrop + browser window.
+// Shows the cover screenshot (plus a phone on large views), a designed visual, or a branded placeholder.
+import { getPillar, type Project } from "../data/work";
+
+interface Props {
+  project: Project;
+  size?: "card" | "large";
+  eager?: boolean;
+}
+
+const { project, size = "card", eager = false } = Astro.props;
+const pillar = getPillar(project.pillar);
+const cover = project.cover;
+const showPhone = size === "large" && !!project.mobile;
+
+// Content plan: 4 weeks × 8 posts = 12 flyers, 12 carousels, 8 videos
+const week = ["flyer", "carousel", "video", "flyer", "carousel", "flyer", "carousel", "video"];
+const plan = [...week, ...week, ...week, ...week];
+---
+
+<div class:list={["work-cover", `pillar-${project.pillar}`, size, { "has-phone": showPhone, "cover-art": project.coverFrame === "none" }]}>
+  {
+    project.coverFrame === "none" && cover ? (
+      <img class="cover-art-img" src={cover.src} alt={cover.alt} width="1440" height="900" loading={eager ? "eager" : "lazy"} decoding="async" />
+    ) : (
+  <div class="work-window">
+    <div class="mock-bar"><span></span><span></span><span></span></div>
+    <div class="work-screen">
+      {
+        cover ? (
+          cover.kind === "video" ? (
+            <video src={cover.src} poster={cover.poster} muted loop playsinline autoplay preload="metadata" aria-label={cover.alt} />
+          ) : (
+            <img src={cover.src} alt={cover.alt} width="1440" height="900" loading={eager ? "eager" : "lazy"} decoding="async" />
+          )
+        ) : project.coverVisual === "content-plan" ? (
+          <div class="content-plan" role="img" aria-label="Monthly content plan: 12 flyers, 12 carousels and 8 videos">
+            <div class="cp-head">
+              <span class="cp-title">Monthly content plan</span>
+              <span class="cp-legend">
+                <i class="flyer" /> Flyer <i class="carousel" /> Carousel <i class="video" /> Video
+              </span>
+            </div>
+            <div class="cp-grid">
+              {plan.map((t) => (
+                <span class:list={["cp-tile", t]} />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div class="work-placeholder" aria-hidden="true">
+            <span class="wp-pillar">{pillar.title}</span>
+            <span class="wp-title">{project.title}</span>
+            <span class="wp-type">{project.type}</span>
+          </div>
+        )
+      }
+    </div>
+  </div>
+    )
+  }
+  {
+    showPhone && (
+      <div class="work-phone" aria-hidden="true">
+        <img src={project.mobile} alt="" width="390" height="844" loading={eager ? "eager" : "lazy"} decoding="async" />
+      </div>
+    )
+  }
+</div>

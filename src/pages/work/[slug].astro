@@ -1,0 +1,243 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHero from "../../components/PageHero.astro";
+import WorkCover from "../../components/WorkCover.astro";
+import WorkCard from "../../components/WorkCard.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import { visibleProjects, getPillar, inPillar, type Project } from "../../data/work";
+import { contactHref, getDomain } from "../../data/site";
+
+export function getStaticPaths() {
+  return visibleProjects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const pillar = getPillar(project.pillar);
+const domain = getDomain(pillar.domain);
+const isProduct = inPillar(project, "own-product");
+const cta = isProduct
+  ? { label: "Request a demo", href: contactHref("education-technology", `${project.title} demo request`) }
+  : { label: domain.cta.label, href: contactHref(pillar.domain, `Project like ${project.title}`) };
+
+// Up to two more projects: same client first, then same pillar, then the rest
+const others = visibleProjects.filter((p) => p.slug !== project.slug);
+const more = [
+  ...others.filter((p) => p.client === project.client && !p.client.startsWith("Built")),
+  ...others.filter((p) => p.pillar === project.pillar),
+  ...others,
+].filter((p, i, all) => all.indexOf(p) === i).slice(0, 2);
+---
+
+<BaseLayout title={`${project.title}: Case Study`} description={project.summary}>
+  <PageHero
+    eyebrow={pillar.title}
+    title={project.title}
+    lead={project.summary}
+    crumbs={[{ label: "Our Work", href: "/work" }, { label: project.title, href: `/work/${project.slug}` }]}
+  >
+    <div slot="actions">
+      {
+        project.links && project.links.length > 0 && (
+          <div class="hero-actions">
+            {project.links.map((l, i) => (
+              <a href={l.href} class:list={["btn", i === 0 ? "btn-primary" : "btn-ghost"]} target="_blank" rel="noopener">
+                {l.label} ↗
+              </a>
+            ))}
+          </div>
+        )
+      }
+      <dl class="case-facts">
+        <div><dt>Client</dt><dd>{project.client}</dd></div>
+        <div><dt>What it is</dt><dd>{project.type}</dd></div>
+        {project.status && <div><dt>Status</dt><dd class="status"><span class:list={["status-dot", { live: project.status === "Live" || project.status.startsWith("Ongoing") }]} />{project.status}</dd></div>}
+        {project.year && <div><dt>Year</dt><dd>{project.year}</dd></div>}
+        <div><dt>Service</dt><dd><a href={`/services/${domain.id}`}>{domain.shortTitle}</a></dd></div>
+      </dl>
+      {project.draft && <span class="draft-badge on-dark">Draft: not shown on the live site</span>}
+    </div>
+    <div slot="visual" class="case-hero-visual">
+      <WorkCover project={project} size="large" eager />
+    </div>
+  </PageHero>
+
+  {
+    project.metrics && project.metrics.length > 0 && (
+      <section class="metric-band" aria-label="At a glance">
+        <div class="container">
+          <dl class="metric-row">
+            {project.metrics.map((m) => (
+              <div>
+                <dt>{m.value}</dt>
+                <dd>{m.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section">
+    <div class="container case-body">
+      <div class="case-block reveal">
+        <p class="case-step"><span>1</span> The challenge</p>
+        <p class="case-text">{project.challenge}</p>
+      </div>
+      <div class="case-block reveal">
+        <p class="case-step"><span>2</span> What we built</p>
+        <p class="case-text">{project.built}</p>
+        {
+          project.highlights && project.highlights.length > 0 && (
+            <>
+              <h4 class="case-subhead">Key features</h4>
+              <ul class="offer-list cols">
+                {project.highlights.map((h) => <li>{h}</li>)}
+              </ul>
+            </>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    project.cover && project.mobile && (
+      <section class="showcase" aria-labelledby="showcase-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">The finished product</p>
+            <h2 id="showcase-title">Designed for every screen</h2>
+            <p>Most visitors arrive on a phone, so every layout is designed for phones as carefully as for desktops.</p>
+          </div>
+          <div class="showcase-stage reveal">
+            <figure class="showcase-desktop">
+              <div class="mock-bar"><span></span><span></span><span></span></div>
+              <img src={project.cover.src} alt={project.cover.alt} width="1440" height="900" loading="lazy" decoding="async" />
+            </figure>
+            <figure class="showcase-phone">
+              <img src={project.mobile} alt={`${project.title} on a phone`} width="390" height="844" loading="lazy" decoding="async" />
+            </figure>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    project.gallery && project.gallery.items.length > 0 && (
+      <section class="showcase gallery-section" aria-labelledby="gallery-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">The finished work</p>
+            <h2 id="gallery-title">{project.gallery.title}</h2>
+            {project.gallery.text && <p>{project.gallery.text}</p>}
+          </div>
+        </div>
+        <ul class="gallery-strip" tabindex="0" aria-label={`${project.gallery.title}: scroll sideways to see more`}>
+          {project.gallery.items.map((m) => (
+            <li>
+              <img src={m.src} alt={m.alt} width="1080" height="1350" loading="lazy" decoding="async" />
+            </li>
+          ))}
+        </ul>
+        <p class="gallery-hint" aria-hidden="true">Swipe or scroll to see more →</p>
+      </section>
+    )
+  }
+
+  <section class="section surface" aria-labelledby="how-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow"><span class="num">3</span> How it works</p>
+        <h2 id="how-title">From first step to finished result</h2>
+      </div>
+      <ol class="how-steps">
+        {
+          project.howItWorks.map((s, i) => (
+            <li class="how-step reveal">
+              {s.media && (
+                <figure class="how-media">
+                  {s.media.kind === "video" ? (
+                    <video src={s.media.src} poster={s.media.poster} controls muted playsinline preload="metadata" aria-label={s.media.alt} />
+                  ) : (
+                    <img src={s.media.src} alt={s.media.alt} loading="lazy" decoding="async" />
+                  )}
+                </figure>
+              )}
+              <div>
+                <span class="how-num">{String(i + 1).padStart(2, "0")}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container case-body">
+      <div class="case-block result reveal">
+        <p class="case-step"><span>4</span> The result</p>
+        <p class="case-text">{project.result}</p>
+      </div>
+
+      {
+        project.quote && (
+          <figure class="case-quote reveal">
+            <blockquote>“{project.quote.text}”</blockquote>
+            <figcaption>
+              <strong>{project.quote.name}</strong>, {project.quote.role}
+            </figcaption>
+          </figure>
+        )
+      }
+
+      {
+        project.stack && project.stack.length > 0 && (
+          <details class="tech-details">
+            <summary>For technical readers: how it's built</summary>
+            <ul class="stack-list">
+              {project.stack.map((t) => <li>{t}</li>)}
+            </ul>
+          </details>
+        )
+      }
+
+      <div class="case-cta">
+        <a href={cta.href} class="btn btn-primary">{cta.label}</a>
+        {project.links?.[0] && <a href={project.links[0].href} class="text-link" target="_blank" rel="noopener">{project.links[0].label} ↗</a>}
+        <a href="/work" class="text-link muted">← All projects</a>
+      </div>
+    </div>
+  </section>
+
+  {
+    more.length > 0 && (
+      <section class="section surface" aria-labelledby="more-title">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">More Work</p>
+            <h2 id="more-title">Keep exploring</h2>
+          </div>
+          <div class="work-grid two">
+            {more.map((p) => <WorkCard project={p} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand
+    title={isProduct ? `See ${project.title} in action` : "Want results like these?"}
+    text={isProduct ? "Book a demo and we'll show you how it works for your school." : "Tell us your goal and we'll show you how we'd approach it."}
+    label={cta.label}
+    href={cta.href}
+  />
+</BaseLayout>

@@ -1,6 +1,8 @@
 // All site content and contact details live here.
 // Edit this file to update text across the whole site.
 
+import { visibleProjects } from "./work";
+
 export const contact = {
   email: "ilumotechnologies@gmail.com",
   phone: "+2349017471535",
@@ -196,6 +198,8 @@ export const nav = [
     children: domains.map((d) => ({ label: d.shortTitle, href: domainHref(d.id) })),
   },
   { label: "Products", href: "/products" },
+  // "Our Work" appears in the menu once at least one project is published (not a draft)
+  ...(visibleProjects.length > 0 ? [{ label: "Our Work", href: "/work" }] : []),
   {
     label: "AI & Automation",
     href: domainHref("ai-automation"),

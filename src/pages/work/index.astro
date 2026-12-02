@@ -1,0 +1,193 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PageHero from "../../components/PageHero.astro";
+import WorkCover from "../../components/WorkCover.astro";
+import WorkCard from "../../components/WorkCard.astro";
+import Process from "../../components/Process.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import WorkFilterScript from "../../components/WorkFilterScript.astro";
+import { pillars, visibleProjects, getPillar, workHref, inPillar, type PillarId } from "../../data/work";
+import { contactHref } from "../../data/site";
+
+const featured = visibleProjects.find((p) => p.featured);
+const industries = [...new Set(visibleProjects.map((p) => p.industry))];
+const countFor = (id: PillarId) => visibleProjects.filter((p) => inPillar(p, id)).length;
+// Only offer filters that have at least one project behind them
+const pillarFilters = pillars.filter((p) => countFor(p.id) > 0);
+
+// Proof points, all counted from the data, so they stay true as projects are added
+const live = visibleProjects.filter((p) => p.status === "Live" || p.status?.startsWith("Ongoing")).length;
+const stats = [
+  { value: String(visibleProjects.length), label: "case studies" },
+  { value: String(live), label: "live websites, platforms & services" },
+  { value: String(visibleProjects.filter((p) => inPillar(p, "own-product")).length), label: "products we own and run" },
+  { value: String(industries.length), label: `sectors: ${industries.join(", ").toLowerCase()}` },
+];
+// Three real screenshots for the hero: featured first, then the next ones with covers
+const heroShots = [...visibleProjects.filter((p) => p.featured && p.cover), ...visibleProjects.filter((p) => !p.featured && p.cover)].slice(0, 3);
+heroShots.push(heroShots.shift()!); // featured goes last, so it sits in front
+// Client names shown as text (not logos); own products are excluded
+const clients = [...new Set(visibleProjects.filter((p) => !inPillar(p, "own-product") && !p.client.startsWith("[")).map((p) => p.client.split(",")[0]))];
+---
+
+<BaseLayout
+  title="Our Work"
+  description="Case studies from ilumo Technologies: software and AI products, AI automation and agents, and social media management for brands, businesses and schools."
+>
+  <PageHero
+    eyebrow="Our Work"
+    title="Work that works for people and businesses"
+    lead="Real problems, what we built, and what changed. Pick the kind of help you need, or browse everything."
+    crumbs={[{ label: "Our Work", href: "/work" }]}
+  >
+    <div slot="actions" class="hero-actions">
+      <a href="#projects" class="btn btn-primary">See the projects</a>
+      <a href="/contact" class="btn btn-ghost">Start your project</a>
+    </div>
+    {
+      heroShots.length === 3 && (
+        <div slot="visual" class="hero-stack" aria-hidden="true">
+          {heroShots.map((p, i) => (
+            <div class:list={["hero-shot", `s${i + 1}`]}>
+              <div class="mock-bar"><span></span><span></span><span></span></div>
+              <img src={p.cover!.src} alt="" width="1440" height="900" loading="eager" decoding="async" />
+            </div>
+          ))}
+        </div>
+      )
+    }
+  </PageHero>
+
+  {
+    visibleProjects.length > 0 && (
+      <section class="proof-band" aria-label="ilumo in numbers">
+        <div class="container">
+          <dl class="metric-row">
+            {stats.map((s) => (
+              <div>
+                <dt>{s.value}</dt>
+                <dd>{s.label}</dd>
+              </div>
+            ))}
+          </dl>
+          {clients.length > 0 && (
+            <div class="client-strip">
+              <span>Organisations we've built for</span>
+              <ul>
+                {clients.map((c) => <li>{c}</li>)}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section surface" aria-labelledby="pillars-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">What We Do</p>
+        <h2 id="pillars-title">Three ways we help you grow</h2>
+      </div>
+      <div class="pillar-doors">
+        {
+          pillars.map((p) => (
+            <a
+              href={countFor(p.id) > 0 ? "#projects" : `/services/${p.domain}`}
+              class:list={["pillar-door", "reveal", `pillar-${p.id}`]}
+              data-filter-link={countFor(p.id) > 0 ? p.id : undefined}
+            >
+              <span class="pillar-num">{p.num}</span>
+              <h3>{p.title}</h3>
+              <p>{p.promise}</p>
+              <span class="text-link">
+                {countFor(p.id) > 0 ? `See ${countFor(p.id)} project${countFor(p.id) > 1 ? "s" : ""} →` : "See what we offer →"}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {
+    featured && (
+      <section class="section" aria-labelledby="featured-title">
+        <div class="container featured-work reveal">
+          <a href={workHref(featured.slug)} class="featured-cover-link" tabindex="-1" aria-hidden="true">
+            <WorkCover project={featured} size="large" eager />
+          </a>
+          <div class="featured-work-copy">
+            <p class="eyebrow">Featured · {getPillar(featured.pillar).title}</p>
+            <h2 id="featured-title">{featured.title}</h2>
+            <p class="lead">{featured.summary}</p>
+            {featured.metrics && featured.metrics.length > 0 && (
+              <dl class="metric-row compact">
+                {featured.metrics.map((m) => (
+                  <div>
+                    <dt>{m.value}</dt>
+                    <dd>{m.label}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            <a href={workHref(featured.slug)} class="btn btn-primary">Read the case study</a>
+            {featured.draft && <span class="draft-badge">Draft</span>}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <section class:list={["section", { surface: !!featured }]} id="projects" aria-labelledby="projects-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Case Studies</p>
+        <h2 id="projects-title">Browse our projects</h2>
+      </div>
+
+      {
+        visibleProjects.length > 0 ? (
+          <>
+            <div class="work-filters" role="group" aria-label="Filter projects">
+              <div class="filter-row">
+                <button type="button" class="filter-chip active" data-filter="all" aria-pressed="true">All</button>
+                {pillarFilters.map((p) => (
+                  <button type="button" class="filter-chip" data-filter={p.id} aria-pressed="false">{p.title}</button>
+                ))}
+              </div>
+              {industries.length > 1 && (
+                <div class="filter-row industry">
+                  <span>Industry:</span>
+                  {industries.map((ind) => (
+                    <button type="button" class="filter-chip sm" data-industry={ind} aria-pressed="false">{ind}</button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div class="work-grid">
+              {visibleProjects.map((p) => <WorkCard project={p} />)}
+            </div>
+            <p class="work-empty" hidden>No projects match this filter yet. <button type="button" class="text-link" data-reset>Show all</button></p>
+          </>
+        ) : (
+          <div class="work-coming">
+            <h3>Case studies are on their way</h3>
+            <p>We're writing up our latest projects. Want to see work similar to yours now? Ask us and we'll walk you through it.</p>
+            <a href={contactHref("other", "Portfolio walkthrough")} class="btn btn-primary">Request a walkthrough</a>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <Process />
+
+  <CtaBand
+    title="Have a project like these in mind?"
+    text="Tell us your goal. We'll recommend the right solution and show you how we'd approach it."
+    label="Start your project"
+    href="/contact"
+  />
+  <WorkFilterScript />
+</BaseLayout>

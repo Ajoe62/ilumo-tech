@@ -1,0 +1,28 @@
+---
+import WorkCover from "./WorkCover.astro";
+import { getPillar, workHref, type Project } from "../data/work";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+const pillar = getPillar(project.pillar);
+---
+
+<article class="work-card reveal" data-pillar={[project.pillar, ...(project.alsoIn ?? [])].join(" ")} data-industry={project.industry}>
+  <a href={workHref(project.slug)} class="work-card-link">
+    <WorkCover project={project} />
+    <div class="work-card-body">
+      <div class="work-meta">
+        <span class="tag">{pillar.title}</span>
+        {project.alsoIn?.includes("own-product") && <span class="tag tag-own">Built by ilumo</span>}
+        <span class="work-industry">{project.industry}</span>
+        {project.draft && <span class="draft-badge">Draft</span>}
+      </div>
+      <h3>{project.title}</h3>
+      <p>{project.summary}</p>
+      <span class="text-link">Read the case study →</span>
+    </div>
+  </a>
+</article>

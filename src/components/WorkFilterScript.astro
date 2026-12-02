@@ -1,0 +1,48 @@
+<!-- Filtering for the /work grid. Kept in a component: scripts placed directly in page files break `astro build` on Windows when the drive letter is lowercase. -->
+<script>
+  const cards = [...document.querySelectorAll<HTMLElement>(".work-card")];
+  const pillarBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-filter]")];
+  const industryBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-industry]")];
+  const empty = document.querySelector<HTMLElement>(".work-empty");
+  let pillar = "all";
+  let industry: string | null = null;
+
+  const apply = () => {
+    let shown = 0;
+    cards.forEach((c) => {
+      const ok = (pillar === "all" || (c.dataset.pillar ?? "").split(" ").includes(pillar)) && (!industry || c.dataset.industry === industry);
+      c.hidden = !ok;
+      if (ok) {
+        c.classList.add("visible"); // skip the scroll-reveal fade for re-shown cards
+        shown++;
+      }
+    });
+    if (empty) empty.hidden = shown > 0;
+    pillarBtns.forEach((b) => {
+      const on = b.dataset.filter === pillar;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    industryBtns.forEach((b) => {
+      const on = b.dataset.industry === industry;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+  };
+
+  pillarBtns.forEach((b) => b.addEventListener("click", () => { pillar = b.dataset.filter!; apply(); }));
+  industryBtns.forEach((b) =>
+    b.addEventListener("click", () => { industry = industry === b.dataset.industry ? null : b.dataset.industry!; apply(); })
+  );
+  document.querySelector("[data-reset]")?.addEventListener("click", () => { pillar = "all"; industry = null; apply(); });
+
+  // Pillar "doors" jump to the grid with that filter on
+  document.querySelectorAll<HTMLAnchorElement>("[data-filter-link]").forEach((a) =>
+    a.addEventListener("click", () => {
+      const id = a.dataset.filterLink!;
+      pillar = pillarBtns.some((b) => b.dataset.filter === id) ? id : "all";
+      industry = null;
+      apply();
+    })
+  );
+</script>
