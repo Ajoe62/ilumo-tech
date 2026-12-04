@@ -141,9 +141,17 @@ export function createTools(ctx: ToolContext) {
             url: url(workHref(p.slug)),
             image: p.cover?.src ? url(p.cover.src) : undefined,
           }));
-        return projects.length
-          ? { shown: projects.length, projects, message: "The cards are now visible to the person. Mention them briefly; don't repeat every detail." }
-          : { shown: 0, projects, message: "No matching projects. Describe the closest relevant work instead." };
+        if (!projects.length) {
+          return { shown: 0, projects, message: "No matching projects. Describe the closest relevant work instead." };
+        }
+        return {
+          shown: projects.length,
+          projects,
+          message:
+            ctx.channel === "web"
+              ? "The cards are now visible to the person. Mention them briefly; don't repeat every detail."
+              : "WhatsApp shows no cards. List each project's title, one short line, and its full link in your reply.",
+        };
       },
     }),
   };

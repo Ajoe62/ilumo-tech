@@ -10,13 +10,16 @@
     "astro": "astro",
     "lumi:preview": "tsx scripts/lumi-preview.ts",
     "lumi:chat": "tsx --env-file=.env scripts/lumi-chat.ts",
-    "lumi:eval": "tsx --env-file=.env scripts/lumi-eval.ts"
+    "lumi:eval": "tsx --env-file=.env scripts/lumi-eval.ts",
+    "lumi:db:setup": "tsx --env-file=.env scripts/lumi-db-setup.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^4.0.132",
     "@ai-sdk/groq": "^4.0.91",
     "@astrojs/check": "^0.9.12",
     "@astrojs/vercel": "^10.0.8",
+    "@neondatabase/serverless": "^1.2.2",
+    "@vercel/functions": "^3.12.1",
     "ai": "^7.1.0",
     "astro": "^6.4.8",
     "typescript": "^6.0.3",

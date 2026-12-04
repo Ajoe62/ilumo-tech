@@ -35,15 +35,19 @@ All commands read settings from `.env` (see `.env.example`).
 | `npm run lumi:preview` | Shows what Lumi knows and which ★ facts are blank |
 | `npm run lumi:chat` | Chat with Lumi in the terminal. Add `-- --whatsapp` for WhatsApp style, `-- --save-leads` to really write leads to the Sheet |
 | `npm run lumi:eval` | Runs all test conversations and grades them. Add `-- --only=pricing,lead-1` or `-- --limit=10` to run fewer |
-| `npm run dev` | The website with the live `/api/chat` endpoint |
+| `npm run lumi:db:setup` | Creates Lumi's database tables (run once after adding `DATABASE_URL`; safe to repeat) |
+| `npm run dev` | The website with the chat widget and the live `/api/chat` endpoint |
 
 ## Models
 
 Set in `src/lumi/config.ts`. Lumi tries them in order and moves on only if one fails before replying:
 
-1. Gemini `gemini-3.5-flash` (main)
-2. Gemini `gemini-3.5-flash-lite` (separate free quota on the same key)
+1. Gemini `gemini-3.5-flash-lite` (main)
+2. Gemini `gemini-3.5-flash` (reserve: the free tier allows only 20 requests a day)
 3. Groq `openai/gpt-oss-120b` with the compact knowledge (Groq's free tier allows only 8,000 tokens a minute)
+
+Free Gemini limits are per Google project, and `npm run lumi:eval` uses the same quota as the live
+site. Put a key from a second Google project in `GEMINI_EVAL_API_KEY` to keep them apart.
 
 A lead that was already saved is never saved again by another model.
 
@@ -55,8 +59,25 @@ A lead that was already saved is never saved again by another model.
 - `src/lumi/config.ts` holds models and limits; `.env` holds the keys.
 - `src/lumi/engine.ts` runs a conversation turn and streams the reply. Every channel uses it.
 - `src/lumi/tools.ts` holds Lumi's actions: save a lead, book a demo, hand over to a person, show projects.
-- `src/lumi/leads.ts` sends leads to the Google Sheet (email and database come in Phase 3).
+- `src/lumi/leads.ts` sends each lead to the Google Sheet, an email alert (Resend) and the database at once.
+  A lead counts as saved if any one of them works.
+- `src/lumi/db/` holds the database tables (`schema.sql`) and queries. Without `DATABASE_URL`
+  everything still works, but conversations aren't stored and WhatsApp has no memory between messages.
+- `src/lumi/whatsapp.ts` checks Meta's signature, reads incoming messages, sends replies and fixes formatting.
 - `src/pages/api/chat.ts` is the website endpoint (`POST /api/chat`, streams server-sent events).
+- `src/pages/api/whatsapp.ts` is the WhatsApp webhook (`GET` for Meta's check, `POST` for messages).
+- `src/components/LumiChat.astro` is the chat widget on every page.
 - `docs/lumi/google-sheets-webhook.gs` is the Apps Script behind the leads Sheet.
 - `src/lumi/evals/cases.json` holds the test conversations Lumi must pass before each release.
   When you answer a fact in the form, update the test cases tagged with that fact's number.
+
+## Switching on each part
+
+| Part | Needs | Then |
+|---|---|---|
+| Lead emails | `RESEND_API_KEY`, `LEAD_NOTIFY_EMAIL` | Until a domain is verified in Resend, emails only reach the address the Resend account was created with |
+| Database | `DATABASE_URL` | Run `npm run lumi:db:setup` once |
+| WhatsApp | The four `WHATSAPP_*` values, and the site live on Vercel | In Meta's app dashboard → WhatsApp → Configuration: Callback URL `https://<your-site>/api/whatsapp`, Verify token = `WHATSAPP_VERIFY_TOKEN`, then subscribe to the **messages** field |
+
+WhatsApp works best with the database: it is how Lumi remembers the last 24 hours of a chat
+(for example, to confirm a lead's details across messages) and avoids answering a message twice.

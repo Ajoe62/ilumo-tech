@@ -8,8 +8,12 @@
 // Leads are never written to the real Sheet during tests. The report is written to
 // docs/lumi/preview/eval-report.md (not committed).
 //
-// The grader is a different model (Gemini flash-lite) from the one that answers (Gemini flash),
-// and it gets the compact knowledge as a reference so it can spot invented facts.
+// The grader (Gemini flash-lite) gets the compact knowledge as a reference so it can spot
+// invented facts. It is the same model as Lumi's main model, so it may grade a little kindly:
+// treat a pass as "no regression", and still read key answers yourself.
+//
+// Gemini's free daily limits are per Google project. Set GEMINI_EVAL_API_KEY to a key from a
+// second project so test runs don't use up the live site's quota (Lumi and the grader both use it).
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { generateText, Output } from "ai";
@@ -44,6 +48,9 @@ const deps = nodeLumiDeps({
     return { ok: true };
   },
 });
+const evalKey = process.env.GEMINI_EVAL_API_KEY?.trim();
+if (evalKey) deps.env.geminiApiKey = evalKey;
+else console.warn("Tip: set GEMINI_EVAL_API_KEY (a key from a second Google project) so tests don't use the live quota.\n");
 if (!deps.env.geminiApiKey) throw new Error("GEMINI_API_KEY is missing from .env");
 const grader = createGoogle({ apiKey: deps.env.geminiApiKey })("gemini-3.5-flash-lite");
 

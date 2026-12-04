@@ -6,7 +6,9 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
 import { runLumi } from "../../lumi/engine";
-import { getLumiDeps } from "../../lumi/server";
+import { waitUntil } from "@vercel/functions";
+import { getLumiServer } from "../../lumi/server";
+import { logTurn } from "../../lumi/db";
 import { LUMI_CONFIG } from "../../lumi/config";
 
 export const prerender = false; // the rest of the site stays static
@@ -57,11 +59,18 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json(400, { error: "invalid request" });
 
-  const deps = getLumiDeps();
-  const events = runLumi(
-    { channel: "web", conversationId: parsed.data.conversationId, turns: parsed.data.messages },
-    deps,
-  );
+  const { deps, sql } = getLumiServer();
+  const { conversationId, messages } = parsed.data;
+  const events = runLumi({ channel: "web", conversationId, turns: messages }, deps);
+
+  // Collected while streaming, saved to the database once the reply is complete.
+  let reply = "";
+  let model: string | undefined;
+  const userMessage = messages[messages.length - 1];
+  const saveTurn = () => {
+    if (userMessage.role !== "user") return;
+    waitUntil(logTurn(sql, { conversationId, channel: "web", user: userMessage.content, assistant: reply, model }));
+  };
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
@@ -70,7 +79,12 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
         // Skip internal events, and always send something before returning (or the stream stalls).
         for (;;) {
           const { value, done } = await events.next();
-          if (done) return controller.close();
+          if (done) {
+            saveTurn();
+            return controller.close();
+          }
+          if (value.type === "text") reply += value.text;
+          if (value.type === "done") model = value.model;
           if (value.type === "tool") continue; // internal detail, not sent to the browser
           controller.enqueue(encoder.encode(`data: ${JSON.stringify(value)}\n\n`));
           return;

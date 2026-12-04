@@ -1,0 +1,405 @@
+---
+// Lumi, the ilumo assistant: the chat window on every page.
+// Talks to /api/chat (src/pages/api/chat.ts). The conversation is kept in this browser for
+// 24 hours, so it survives moving between pages.
+---
+
+<div class="lumi" id="lumi" data-open="false">
+  <button class="lumi-launcher" type="button" aria-controls="lumi-panel" aria-expanded="false">
+    <span class="lumi-launcher-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke-width="2.6"/></svg>
+    </span>
+    <span class="lumi-launcher-label">Ask Lumi</span>
+  </button>
+
+  <section class="lumi-panel" id="lumi-panel" role="dialog" aria-modal="false" aria-labelledby="lumi-title" hidden>
+    <header class="lumi-head">
+      <span class="lumi-avatar" aria-hidden="true">L</span>
+      <div class="lumi-head-text">
+        <h2 id="lumi-title">Lumi</h2>
+        <p>ilumo's AI assistant</p>
+      </div>
+      <button class="lumi-icon-btn" type="button" data-action="reset" aria-label="Start a new conversation" title="New conversation">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </button>
+      <button class="lumi-icon-btn" type="button" data-action="close" aria-label="Close chat" title="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="lumi-log" role="log" aria-live="polite" aria-relevant="additions" aria-busy="false"></div>
+
+    <div class="lumi-starters" aria-label="Suggested questions">
+      <button type="button" data-ask="I run a school. How can ilumo help?">I run a school</button>
+      <button type="button" data-ask="I need a website or app for my business.">I need a website or app</button>
+      <button type="button" data-ask="How can AI automate parts of my business?">Automate my business</button>
+      <button type="button" data-ask="I want to learn practical AI skills.">Learn AI skills</button>
+      <button type="button" data-ask="Can you show me some of your work?">See your work</button>
+    </div>
+
+    <form class="lumi-form">
+      <label class="lumi-sr" for="lumi-input">Message Lumi</label>
+      <textarea id="lumi-input" rows="1" maxlength="2000" placeholder="Type your message…" autocomplete="off"></textarea>
+      <button class="lumi-send" type="submit" aria-label="Send">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+
+    <footer class="lumi-foot">
+      <button type="button" class="lumi-human" data-ask="I'd like to talk to a person from the ilumo team.">Talk to a person</button>
+      <p>Lumi is an AI and can make mistakes. Chats may be stored to improve the service, so please don't share sensitive personal or payment details.</p>
+    </footer>
+  </section>
+</div>
+
+<style is:global>
+  .lumi { position: fixed; right: 20px; bottom: 20px; z-index: 60; font-family: var(--font-body); }
+  .lumi-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .lumi-launcher {
+    display: inline-flex; align-items: center; gap: 0.55rem;
+    padding: 0.8rem 1.15rem 0.8rem 0.9rem; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--grad); color: #fff; font: 600 0.95rem/1 var(--font-head);
+    box-shadow: var(--shadow-lg); transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .lumi-launcher:hover { transform: translateY(-2px); }
+  .lumi-launcher:focus-visible, .lumi button:focus-visible, .lumi textarea:focus-visible, .lumi a:focus-visible {
+    outline: 3px solid var(--sky); outline-offset: 2px;
+  }
+  .lumi[data-open="true"] .lumi-launcher { display: none; }
+
+  .lumi-panel {
+    position: absolute; right: 0; bottom: 0;
+    width: min(400px, calc(100vw - 32px)); height: min(640px, calc(100dvh - 40px));
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    animation: lumi-in 0.22s ease-out;
+  }
+  .lumi-panel[hidden] { display: none; }
+  @keyframes lumi-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+  .lumi-head {
+    display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 0.8rem 0.9rem 1rem;
+    background: var(--navy); color: #fff;
+  }
+  .lumi-avatar {
+    flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--grad); font: 700 1.05rem/1 var(--font-head); color: #fff;
+  }
+  .lumi-head-text { flex: 1; min-width: 0; }
+  .lumi-head h2 { margin: 0; font-size: 1.05rem; color: #fff; }
+  .lumi-head p { margin: 0; font-size: 0.78rem; color: var(--mint); }
+  .lumi-icon-btn {
+    flex: none; width: 34px; height: 34px; display: grid; place-items: center;
+    border: 0; border-radius: 50%; background: transparent; color: var(--on-navy); cursor: pointer;
+  }
+  .lumi-icon-btn:hover { background: var(--navy-line); color: #fff; }
+
+  .lumi-log {
+    flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.7rem;
+    background: var(--surface); scroll-behavior: smooth;
+  }
+  .lumi-msg { max-width: 88%; padding: 0.65rem 0.9rem; border-radius: 16px; font-size: 0.93rem; line-height: 1.55; overflow-wrap: anywhere; }
+  .lumi-msg p { margin: 0 0 0.5em; }
+  .lumi-msg p:last-child, .lumi-msg ul:last-child, .lumi-msg ol:last-child { margin-bottom: 0; }
+  .lumi-msg ul, .lumi-msg ol { margin: 0 0 0.5em; padding-left: 1.2em; }
+  .lumi-msg a { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+  .lumi-msg strong { color: var(--ink); }
+  .lumi-msg--assistant { align-self: flex-start; background: #fff; color: var(--text); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+  .lumi-msg--user { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 6px; white-space: pre-wrap; }
+  .lumi-msg--error { align-self: flex-start; background: #fff4f4; color: #8a1f1f; border: 1px solid #f3caca; }
+
+  .lumi-typing { display: inline-flex; gap: 4px; padding: 0.3rem 0; }
+  .lumi-typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: lumi-dot 1.2s infinite ease-in-out; }
+  .lumi-typing span:nth-child(2) { animation-delay: 0.15s; }
+  .lumi-typing span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes lumi-dot { 0%, 80%, 100% { opacity: 0.3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+  .lumi-cards { align-self: stretch; display: grid; gap: 0.6rem; }
+  .lumi-card {
+    display: grid; grid-template-columns: 84px 1fr; gap: 0.7rem; align-items: center;
+    padding: 0.55rem; background: #fff; border: 1px solid var(--line); border-radius: var(--radius-sm);
+    color: var(--text); transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .lumi-card:hover { border-color: var(--sky); transform: translateY(-1px); }
+  .lumi-card img { width: 84px; height: 56px; object-fit: cover; border-radius: 6px; background: var(--surface); }
+  .lumi-card strong { display: block; font: 600 0.88rem/1.25 var(--font-head); color: var(--ink); }
+  .lumi-card span { display: block; font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+
+  .lumi-starters { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.6rem 1rem 0; background: var(--surface); }
+  .lumi-starters[hidden] { display: none; }
+  .lumi-starters button, .lumi-human {
+    border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+    padding: 0.4rem 0.75rem; border-radius: 999px; font: 500 0.8rem/1.2 var(--font-body);
+  }
+  .lumi-starters button:hover, .lumi-human:hover { border-color: var(--green); color: var(--green); }
+
+  .lumi-form { display: flex; align-items: flex-end; gap: 0.5rem; padding: 0.7rem 0.8rem; background: var(--surface); border-top: 1px solid var(--line); }
+  .lumi-form textarea {
+    flex: 1; resize: none; max-height: 120px; padding: 0.65rem 0.85rem;
+    border: 1px solid var(--line); border-radius: 14px; background: #fff;
+    font: 400 0.93rem/1.4 var(--font-body); color: var(--text);
+  }
+  .lumi-send {
+    flex: none; width: 42px; height: 42px; display: grid; place-items: center; cursor: pointer;
+    border: 0; border-radius: 50%; background: var(--blue); color: #fff;
+  }
+  .lumi-send:disabled { opacity: 0.45; cursor: default; }
+
+  .lumi-foot { padding: 0.5rem 1rem 0.75rem; background: var(--surface); }
+  .lumi-human { margin-bottom: 0.4rem; }
+  .lumi-foot p { margin: 0; font-size: 0.7rem; line-height: 1.4; color: var(--muted); }
+
+  @media (max-width: 560px) {
+    .lumi { right: 14px; bottom: 14px; }
+    .lumi-launcher-label { display: none; }
+    .lumi-launcher { padding: 0.9rem; }
+    .lumi[data-open="true"] { inset: 0; }
+    .lumi-panel { position: fixed; inset: 0; width: 100%; height: 100dvh; border-radius: 0; border: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lumi-panel, .lumi-typing span { animation: none; }
+    .lumi-launcher, .lumi-card { transition: none; }
+  }
+</style>
+
+<script>
+  type Role = "user" | "assistant";
+  interface ProjectCard { title: string; client: string; summary: string; url: string; image?: string }
+  interface StoredMessage { role: Role; content: string; projects?: ProjectCard[]; error?: boolean }
+  interface Stored { conversationId: string; messages: StoredMessage[]; updatedAt: number }
+
+  const STORAGE_KEY = "lumi:conversation:v1";
+  const KEEP_MS = 24 * 60 * 60 * 1000;
+  const GREETING =
+    "Hi, I'm **Lumi**, ilumo's AI assistant. I can tell you about our services, products and past work, and connect you with the team. What are you working on?";
+
+  const root = document.getElementById("lumi")!;
+  const launcher = root.querySelector<HTMLButtonElement>(".lumi-launcher")!;
+  const panel = root.querySelector<HTMLElement>(".lumi-panel")!;
+  const log = root.querySelector<HTMLElement>(".lumi-log")!;
+  const starters = root.querySelector<HTMLElement>(".lumi-starters")!;
+  const form = root.querySelector<HTMLFormElement>(".lumi-form")!;
+  const input = root.querySelector<HTMLTextAreaElement>("#lumi-input")!;
+  const sendBtn = root.querySelector<HTMLButtonElement>(".lumi-send")!;
+
+  let state = load();
+  let busy = false;
+
+  // ---------- storage ----------
+  function newId() {
+    return crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+  }
+  function load(): Stored {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "null") as Stored | null;
+      if (s && Date.now() - s.updatedAt < KEEP_MS && Array.isArray(s.messages)) return s;
+    } catch {}
+    return { conversationId: newId(), messages: [], updatedAt: Date.now() };
+  }
+  function save() {
+    state.updatedAt = Date.now();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+  }
+
+  // ---------- safe formatting (escape first, then allow a little Markdown) ----------
+  function escapeHtml(s: string) {
+    return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+  }
+  function safeHref(href: string) {
+    return /^(https?:\/\/|\/(?!\/)|mailto:|tel:)/i.test(href) ? href : null;
+  }
+  function link(label: string, href: string) {
+    const url = safeHref(href);
+    if (!url) return label;
+    const external = /^https?:\/\//i.test(url) && !url.startsWith(location.origin);
+    return `<a href="${url}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${label}</a>`;
+  }
+  function inline(s: string) {
+    return s
+      .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, label, href) => link(label, href.replace(/&amp;/g, "&")))
+      .replace(/(^|[\s(])(https?:\/\/[^\s<)]+[^\s<).,!?])/g, (_, pre, url) => `${pre}${link(url, url.replace(/&amp;/g, "&"))}`)
+      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  }
+  function render(text: string) {
+    const blocks = escapeHtml(text.trim()).split(/\n{2,}/);
+    return blocks
+      .map((block) => {
+        const lines = block.split("\n");
+        if (lines.every((l) => /^\s*[-*•]\s+/.test(l))) {
+          return `<ul>${lines.map((l) => `<li>${inline(l.replace(/^\s*[-*•]\s+/, ""))}</li>`).join("")}</ul>`;
+        }
+        if (lines.every((l) => /^\s*\d+[.)]\s+/.test(l))) {
+          return `<ol>${lines.map((l) => `<li>${inline(l.replace(/^\s*\d+[.)]\s+/, ""))}</li>`).join("")}</ol>`;
+        }
+        return `<p>${lines.map(inline).join("<br>")}</p>`;
+      })
+      .join("");
+  }
+
+  // ---------- drawing ----------
+  function bubble(role: Role | "error", html: string) {
+    const el = document.createElement("div");
+    el.className = `lumi-msg lumi-msg--${role}`;
+    el.innerHTML = html;
+    log.append(el);
+    return el;
+  }
+  function cards(projects: ProjectCard[]) {
+    const wrap = document.createElement("div");
+    wrap.className = "lumi-cards";
+    for (const p of projects) {
+      const a = document.createElement("a");
+      a.className = "lumi-card";
+      const href = safeHref(p.url);
+      if (href) a.href = href;
+      a.innerHTML = `${p.image && safeHref(p.image) ? `<img src="${escapeHtml(p.image)}" alt="" loading="lazy">` : "<span></span>"}
+        <div><strong>${escapeHtml(p.title)}</strong><span>${escapeHtml(p.summary)}</span></div>`;
+      wrap.append(a);
+    }
+    log.append(wrap);
+  }
+  function scrollDown() {
+    log.scrollTop = log.scrollHeight;
+  }
+  function drawAll() {
+    log.innerHTML = "";
+    bubble("assistant", render(GREETING));
+    for (const m of state.messages) {
+      if (m.error) bubble("error", escapeHtml(m.content));
+      else if (m.role === "user") bubble("user", escapeHtml(m.content));
+      else {
+        if (m.content) bubble("assistant", render(m.content));
+        if (m.projects?.length) cards(m.projects);
+      }
+    }
+    starters.hidden = state.messages.length > 0;
+    scrollDown();
+  }
+
+  // ---------- opening and closing ----------
+  function open() {
+    root.dataset.open = "true";
+    panel.hidden = false;
+    launcher.setAttribute("aria-expanded", "true");
+    drawAll();
+    input.focus();
+  }
+  function close() {
+    root.dataset.open = "false";
+    panel.hidden = true;
+    launcher.setAttribute("aria-expanded", "false");
+    launcher.focus();
+  }
+  launcher.addEventListener("click", open);
+  root.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && root.dataset.open === "true") close();
+  });
+  root.addEventListener("click", (e) => {
+    const target = (e.target as HTMLElement).closest<HTMLElement>("[data-action], [data-ask]");
+    if (!target) return;
+    if (target.dataset.action === "close") close();
+    else if (target.dataset.action === "reset") {
+      if (busy) return;
+      state = { conversationId: newId(), messages: [], updatedAt: Date.now() };
+      save();
+      drawAll();
+      input.focus();
+    } else if (target.dataset.ask) send(target.dataset.ask);
+  });
+
+  // ---------- typing ----------
+  function grow() {
+    input.style.height = "auto";
+    input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
+  }
+  input.addEventListener("input", grow);
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      form.requestSubmit();
+    }
+  });
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    send(input.value);
+  });
+
+  // ---------- talking to /api/chat ----------
+  async function send(raw: string) {
+    const text = raw.trim();
+    if (!text || busy) return;
+    busy = true;
+    sendBtn.disabled = true;
+    log.setAttribute("aria-busy", "true");
+    input.value = "";
+    grow();
+    starters.hidden = true;
+
+    state.messages.push({ role: "user", content: text });
+    save();
+    bubble("user", escapeHtml(text));
+    const reply: StoredMessage = { role: "assistant", content: "" };
+    const el = bubble("assistant", `<span class="lumi-typing" aria-label="Lumi is typing"><span></span><span></span><span></span></span>`);
+    scrollDown();
+
+    try {
+      const history = state.messages.filter((m) => !m.error).map(({ role, content }) => ({ role, content }));
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ conversationId: state.conversationId, messages: history }),
+      });
+      if (!res.ok || !res.body) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(res.status === 429 && data.error ? data.error : "network");
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const events = buffer.split("\n\n");
+        buffer = events.pop() ?? "";
+        for (const chunk of events) {
+          const line = chunk.split("\n").find((l) => l.startsWith("data: "));
+          if (!line) continue;
+          const event = JSON.parse(line.slice(6));
+          if (event.type === "text") {
+            reply.content += event.text;
+            el.innerHTML = render(reply.content);
+          } else if (event.type === "projects") {
+            reply.projects = event.projects;
+            cards(event.projects);
+          } else if (event.type === "error") {
+            if (!reply.content) el.remove();
+            bubble("error", escapeHtml(event.message));
+            state.messages.push({ role: "assistant", content: event.message, error: true });
+          }
+          scrollDown();
+        }
+      }
+      if (!reply.content && !reply.projects) el.remove();
+      if (reply.content || reply.projects) state.messages.splice(state.messages.length - (state.messages.at(-1)?.error ? 1 : 0), 0, reply);
+    } catch (err) {
+      el.remove();
+      const message =
+        err instanceof Error && err.message !== "network"
+          ? err.message
+          : "Sorry, I couldn't reach the server. Please check your connection and try again, or email ilumotechnologies@gmail.com.";
+      bubble("error", escapeHtml(message));
+      state.messages.push({ role: "assistant", content: message, error: true });
+    } finally {
+      save();
+      busy = false;
+      sendBtn.disabled = false;
+      log.setAttribute("aria-busy", "false");
+      scrollDown();
+      input.focus();
+    }
+  }
+</script>

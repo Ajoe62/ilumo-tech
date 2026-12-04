@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { readLumiEnv } from "../../src/lumi/config";
 import { buildKnowledge } from "../../src/lumi/knowledge";
 import { createLeadSaver, type SaveLead } from "../../src/lumi/leads";
+import { getSql } from "../../src/lumi/db";
 import type { LumiDeps } from "../../src/lumi/engine";
 
 export function nodeLumiDeps(options: { saveLead?: SaveLead } = {}): LumiDeps {
@@ -18,6 +19,6 @@ export function nodeLumiDeps(options: { saveLead?: SaveLead } = {}): LumiDeps {
     env,
     knowledge: buildKnowledge(sources),
     compactKnowledge: buildKnowledge({ ...sources, compact: true }),
-    saveLead: options.saveLead ?? createLeadSaver(env),
+    saveLead: options.saveLead ?? createLeadSaver(env, getSql(env.databaseUrl)),
   };
 }
