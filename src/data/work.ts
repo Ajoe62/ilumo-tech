@@ -451,7 +451,7 @@ export const projects: Project[] = [
 ];
 
 // Drafts appear in `npm run dev` only.
-export const visibleProjects = projects.filter((p) => import.meta.env.DEV || !p.draft);
+export const visibleProjects = projects.filter((p) => import.meta.env?.DEV || !p.draft);
 export const publishedProjects = projects.filter((p) => !p.draft);
 
 // Is this project listed under a pillar (main or secondary)?
