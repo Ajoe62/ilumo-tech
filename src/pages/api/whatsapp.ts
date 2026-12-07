@@ -9,6 +9,7 @@ import { waitUntil } from "@vercel/functions";
 import { getLumiServer, type LumiServer } from "../../lumi/server";
 import { runLumi, type ChatTurn } from "../../lumi/engine";
 import { claimMessage, logTurn, recentTurns } from "../../lumi/db";
+import { maybeCleanup } from "../../lumi/db/admin";
 import {
   markReadAndTyping,
   parseIncoming,
@@ -125,4 +126,5 @@ async function handleMessage(server: LumiServer, msg: IncomingMessage): Promise<
     assistant: reply.trim() ? text ?? "" : "",
     model,
   });
+  await maybeCleanup(sql);
 }

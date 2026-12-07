@@ -1,0 +1,70 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { getLumiServer } from "../../../lumi/server";
+import { listConversations } from "../../../lumi/db/admin";
+import { channelLabel, when } from "../../../lumi/admin/format";
+
+export const prerender = false;
+
+const PAGE_SIZE = 50;
+const { sql } = getLumiServer();
+const filter = Astro.url.searchParams.get("channel");
+const channel = filter === "web" || filter === "whatsapp" ? filter : undefined;
+const page = Math.max(1, Number(Astro.url.searchParams.get("page")) || 1);
+
+let rows, loadError;
+if (sql) {
+  try {
+    rows = await listConversations(sql, channel, PAGE_SIZE + 1, (page - 1) * PAGE_SIZE);
+  } catch (err) {
+    loadError = err instanceof Error ? err.message : String(err);
+  }
+}
+const hasMore = !!rows && rows.length > PAGE_SIZE;
+const shown = rows?.slice(0, PAGE_SIZE);
+const pageHref = (p: number) => `/admin/conversations?${new URLSearchParams({ ...(channel ? { channel } : {}), page: String(p) })}`;
+---
+
+<AdminLayout title="Conversations" active="conversations">
+  <h1>Conversations</h1>
+  <p class="admin-sub">Every chat with Lumi, newest first. Chats are deleted automatically after 12 months.</p>
+
+  {!sql && <p class="admin-notice">The database isn't connected yet (DATABASE_URL is empty), so conversations aren't being stored.</p>}
+  {loadError && <p class="admin-error">Couldn't load conversations: {loadError}</p>}
+
+  <nav class="admin-filters" aria-label="Filter by channel">
+    <a href="/admin/conversations" aria-current={!channel ? "page" : undefined}>All</a>
+    <a href="/admin/conversations?channel=web" aria-current={channel === "web" ? "page" : undefined}>Website</a>
+    <a href="/admin/conversations?channel=whatsapp" aria-current={channel === "whatsapp" ? "page" : undefined}>WhatsApp</a>
+  </nav>
+
+  {
+    shown && (
+      <div class="admin-card admin-table-wrap">
+        {shown.length === 0 ? (
+          <p class="admin-muted">No conversations yet.</p>
+        ) : (
+          <table class="admin-table">
+            <thead><tr><th>Last message</th><th>Channel</th><th>Who</th><th>First message</th><th>Messages</th></tr></thead>
+            <tbody>
+              {shown.map((c) => (
+                <tr>
+                  <td class="admin-muted">{when(c.last_message_at)}</td>
+                  <td><span class={`admin-pill admin-pill--${c.channel}`}>{channelLabel(c.channel)}</span></td>
+                  <td>{c.contact_name ?? c.contact ?? <span class="admin-muted">Website visitor</span>}{c.has_lead && <> <span class="admin-pill admin-pill--new">lead</span></>}</td>
+                  <td><a class="admin-clip" href={`/admin/conversations/${encodeURIComponent(c.id)}`}>{c.first_message ?? "(no text)"}</a></td>
+                  <td>{c.message_count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    )
+  }
+
+  <p class="admin-filters">
+    {page > 1 && <a href={pageHref(page - 1)}>← Newer</a>}
+    {hasMore && <a href={pageHref(page + 1)}>Older →</a>}
+  </p>
+</AdminLayout>

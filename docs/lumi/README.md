@@ -81,3 +81,26 @@ A lead that was already saved is never saved again by another model.
 
 WhatsApp works best with the database: it is how Lumi remembers the last 24 hours of a chat
 (for example, to confirm a lead's details across messages) and avoids answering a message twice.
+
+## Admin page
+
+`https://www.ilumotechnologies.com/admin` (needs `ADMIN_PASSWORD` and the database).
+
+- **Overview**: conversations and leads this week, the latest leads, and questions Lumi couldn't answer.
+- **Leads**: everyone who asked for a quote, a demo or a person. Change the status (new, contacted, won, lost) as you follow up.
+- **Conversations**: every chat, website and WhatsApp, with the full transcript.
+- **Unanswered**: replies where Lumi said it didn't have a detail. Add the answer to `docs/lumi/company-facts.md`, redeploy, and Lumi uses it from then on.
+
+Sign-in lasts 12 hours. Changing `ADMIN_PASSWORD` signs everyone out. After 8 wrong passwords, sign-in is paused for 15 minutes.
+
+## Privacy and data retention
+
+- The Privacy Policy is at `/privacy` (`src/pages/privacy.astro`). Update it if you change providers or what Lumi stores.
+- Chats are deleted automatically 12 months after the last message (`src/lumi/retention.ts`). The clean-up runs at most once a day, in the background after a chat, so no scheduled job is needed.
+- Leads are kept until you delete them.
+
+## Case study
+
+The portfolio entry "Lumi, the ilumo AI Assistant" is in `src/data/work.ts` with `draft: true`. To publish it: add
+`public/work/lumi-ai-assistant/cover.webp` (1440×900 screenshot) and `mobile.webp` (390×844), approve the text, and
+remove `draft: true`. Once published, Lumi can mention it too.

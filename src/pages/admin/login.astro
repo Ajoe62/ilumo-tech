@@ -1,0 +1,47 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { checkPassword, createSession, hasSession, recordFailure, tooManyAttempts } from "../../lumi/admin/auth";
+import { safeNext } from "../../lumi/admin/format";
+import { getLumiServer } from "../../lumi/server";
+
+export const prerender = false;
+
+const { env } = getLumiServer();
+const next = safeNext(Astro.url.searchParams.get("next"));
+let error = "";
+
+if (!env.adminPassword) {
+  error = "The admin page is switched off: ADMIN_PASSWORD is not set.";
+} else if (hasSession(Astro.cookies, env.adminPassword)) {
+  return Astro.redirect(next);
+} else if (Astro.request.method === "POST") {
+  const ip = Astro.request.headers.get("x-forwarded-for")?.split(",")[0].trim() || Astro.clientAddress || "unknown";
+  if (tooManyAttempts(ip)) {
+    error = "Too many attempts. Please wait 15 minutes and try again.";
+  } else {
+    const form = await Astro.request.formData();
+    const password = String(form.get("password") ?? "");
+    if (checkPassword(password, env.adminPassword)) {
+      createSession(Astro.cookies, env.adminPassword, Astro.url.protocol === "https:");
+      return Astro.redirect(next);
+    }
+    recordFailure(ip);
+    error = "That password isn't right.";
+  }
+}
+---
+
+<AdminLayout title="Sign in" signedIn={false}>
+  <div class="admin-login admin-card">
+    <h1>Sign in</h1>
+    <p class="admin-sub">Lumi's conversations and leads are private to the ilumo team.</p>
+    {error && <p class="admin-error" role="alert">{error}</p>}
+    <form method="post">
+      <div class="admin-field">
+        <label for="password">Admin password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required autofocus />
+      </div>
+      <button class="admin-btn" type="submit">Sign in</button>
+    </form>
+  </div>
+</AdminLayout>

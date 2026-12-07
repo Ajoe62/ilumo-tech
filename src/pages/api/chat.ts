@@ -9,6 +9,7 @@ import { runLumi } from "../../lumi/engine";
 import { waitUntil } from "@vercel/functions";
 import { getLumiServer } from "../../lumi/server";
 import { logTurn } from "../../lumi/db";
+import { maybeCleanup } from "../../lumi/db/admin";
 import { LUMI_CONFIG } from "../../lumi/config";
 
 export const prerender = false; // the rest of the site stays static
@@ -69,7 +70,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
   const userMessage = messages[messages.length - 1];
   const saveTurn = () => {
     if (userMessage.role !== "user") return;
-    waitUntil(logTurn(sql, { conversationId, channel: "web", user: userMessage.content, assistant: reply, model }));
+    waitUntil(
+      logTurn(sql, { conversationId, channel: "web", user: userMessage.content, assistant: reply, model }).then(() => maybeCleanup(sql)),
+    );
   };
 
   const encoder = new TextEncoder();

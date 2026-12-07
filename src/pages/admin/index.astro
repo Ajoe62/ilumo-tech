@@ -1,0 +1,86 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { getLumiServer } from "../../lumi/server";
+import { dashboardStats, listLeads, unansweredQuestions } from "../../lumi/db/admin";
+import { channelLabel, leadTypeLabel, when } from "../../lumi/admin/format";
+
+export const prerender = false;
+
+const { sql } = getLumiServer();
+let stats, leads, unanswered, loadError;
+if (sql) {
+  try {
+    [stats, leads, unanswered] = await Promise.all([dashboardStats(sql), listLeads(sql, undefined, 8), unansweredQuestions(sql, 7, 5)]);
+  } catch (err) {
+    loadError = err instanceof Error ? err.message : String(err);
+  }
+}
+---
+
+<AdminLayout title="Overview" active="dashboard">
+  <h1>Overview</h1>
+  <p class="admin-sub">How Lumi is doing on the website and WhatsApp.</p>
+
+  {!sql && <p class="admin-notice">The database isn't connected yet (DATABASE_URL is empty), so there is nothing to show. Leads still go to the Google Sheet and email.</p>}
+  {loadError && <p class="admin-error">Couldn't load data: {loadError}. If the tables don't exist yet, run <code>npm run lumi:db:setup</code>.</p>}
+
+  {
+    stats && (
+      <div class="admin-stats">
+        <div class="admin-stat"><strong>{stats.conversationsToday}</strong><span>conversations today</span></div>
+        <div class="admin-stat"><strong>{stats.conversationsWeek}</strong><span>conversations, last 7 days</span></div>
+        <div class="admin-stat"><strong>{stats.webWeek} / {stats.whatsappWeek}</strong><span>website / WhatsApp, 7 days</span></div>
+        <div class="admin-stat"><strong>{stats.leadsWeek}</strong><span>leads, last 7 days</span></div>
+        <div class="admin-stat"><strong>{stats.leadsNew}</strong><span>leads waiting (status "new")</span></div>
+      </div>
+    )
+  }
+
+  {
+    leads && (
+      <section class="admin-card">
+        <h2>Latest leads</h2>
+        {leads.length === 0 ? (
+          <p class="admin-muted">No leads yet.</p>
+        ) : (
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>When</th><th>Type</th><th>Name</th><th>Interest</th><th>Channel</th><th>Status</th></tr></thead>
+              <tbody>
+                {leads.map((l) => (
+                  <tr>
+                    <td class="admin-muted">{when(l.created_at)}</td>
+                    <td>{leadTypeLabel(l.type)}</td>
+                    <td>{l.name ?? l.phone ?? l.email ?? "—"}</td>
+                    <td>{l.interest ?? "—"}</td>
+                    <td><span class={`admin-pill admin-pill--${l.channel}`}>{channelLabel(l.channel)}</span></td>
+                    <td><span class={`admin-pill admin-pill--${l.status}`}>{l.status}</span></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p><a class="admin-muted" href="/admin/leads">All leads →</a></p>
+      </section>
+    )
+  }
+
+  {
+    unanswered && (
+      <section class="admin-card">
+        <h2>Questions Lumi couldn't answer this week</h2>
+        {unanswered.length === 0 ? (
+          <p class="admin-muted">None this week.</p>
+        ) : (
+          <ul>
+            {unanswered.map((u) => (
+              <li><a href={`/admin/conversations/${encodeURIComponent(u.conversation_id)}`}>{u.question}</a></li>
+            ))}
+          </ul>
+        )}
+        <p><a class="admin-muted" href="/admin/unanswered">See all, and how to fix them →</a></p>
+      </section>
+    )
+  }
+</AdminLayout>

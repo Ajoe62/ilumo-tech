@@ -1,0 +1,100 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { getLumiServer } from "../../lumi/server";
+import { LEAD_STATUSES, listLeads, setLeadStatus, type LeadStatus } from "../../lumi/db/admin";
+import { channelLabel, leadTypeLabel, when, whatsappLink } from "../../lumi/admin/format";
+
+export const prerender = false;
+
+const { sql } = getLumiServer();
+const isStatus = (s: unknown): s is LeadStatus => LEAD_STATUSES.includes(s as LeadStatus);
+
+// Status change from the form on each row (Astro's origin check blocks cross-site posts).
+if (sql && Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const id = Number(form.get("id"));
+  const status = form.get("status");
+  if (Number.isInteger(id) && isStatus(status)) await setLeadStatus(sql, id, status);
+  return Astro.redirect(Astro.url.pathname + Astro.url.search, 303);
+}
+
+const filter = Astro.url.searchParams.get("status");
+const status = isStatus(filter) ? filter : undefined;
+let leads, loadError;
+if (sql) {
+  try {
+    leads = await listLeads(sql, status, 200);
+  } catch (err) {
+    loadError = err instanceof Error ? err.message : String(err);
+  }
+}
+---
+
+<AdminLayout title="Leads" active="leads">
+  <h1>Leads</h1>
+  <p class="admin-sub">Everyone who asked for a quote, a demo or a person. Update the status as you follow up.</p>
+
+  {!sql && <p class="admin-notice">The database isn't connected yet (DATABASE_URL is empty). Leads are in the Google Sheet for now.</p>}
+  {loadError && <p class="admin-error">Couldn't load leads: {loadError}</p>}
+
+  <nav class="admin-filters" aria-label="Filter by status">
+    <a href="/admin/leads" aria-current={!status ? "page" : undefined}>All</a>
+    {LEAD_STATUSES.map((s) => <a href={`/admin/leads?status=${s}`} aria-current={status === s ? "page" : undefined}>{s}</a>)}
+  </nav>
+
+  {
+    leads && (
+      <div class="admin-card admin-table-wrap">
+        {leads.length === 0 ? (
+          <p class="admin-muted">No leads here yet.</p>
+        ) : (
+          <table class="admin-table">
+            <thead>
+              <tr><th>When</th><th>Who</th><th>Wants</th><th>Details</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              {leads.map((l) => {
+                const wa = whatsappLink(l.phone);
+                return (
+                  <tr>
+                    <td class="admin-muted">
+                      {when(l.created_at)}<br />
+                      <span class={`admin-pill admin-pill--${l.channel}`}>{channelLabel(l.channel)}</span>
+                    </td>
+                    <td>
+                      <strong>{l.name ?? "—"}</strong>
+                      {l.organisation && <div class="admin-muted">{l.organisation}</div>}
+                      {l.phone && <div>{wa ? <a href={wa} target="_blank" rel="noopener">{l.phone}</a> : l.phone}</div>}
+                      {l.email && <div><a href={`mailto:${l.email}`}>{l.email}</a></div>}
+                    </td>
+                    <td>
+                      {leadTypeLabel(l.type)}
+                      {l.interest && <div class="admin-muted">{l.interest}</div>}
+                    </td>
+                    <td>
+                      {l.need && <div class="admin-clip">{l.need}</div>}
+                      {l.summary && <div class="admin-clip admin-muted">{l.summary}</div>}
+                      {l.conversation_id && (
+                        <a class="admin-muted" href={`/admin/conversations/${encodeURIComponent(l.conversation_id)}`}>View chat</a>
+                      )}
+                    </td>
+                    <td>
+                      <form method="post" class="admin-inline-form">
+                        <input type="hidden" name="id" value={l.id} />
+                        <label class="admin-muted" for={`status-${l.id}`} style="position:absolute;left:-9999px">Status</label>
+                        <select id={`status-${l.id}`} name="status">
+                          {LEAD_STATUSES.map((s) => <option value={s} selected={s === l.status}>{s}</option>)}
+                        </select>
+                        <button class="admin-btn admin-btn--ghost" type="submit">Save</button>
+                      </form>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
+    )
+  }
+</AdminLayout>

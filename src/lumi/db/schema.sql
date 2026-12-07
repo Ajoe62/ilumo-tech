@@ -45,3 +45,10 @@ create table if not exists lumi_processed_messages (
   id               text primary key,
   created_at       timestamptz not null default now()
 );
+
+-- Small key/value store for housekeeping (for example, when old data was last cleaned up).
+create table if not exists lumi_meta (
+  key              text primary key,
+  value            timestamptz not null default now()
+);
+create index if not exists lumi_conversations_last_idx on lumi_conversations (last_message_at desc);

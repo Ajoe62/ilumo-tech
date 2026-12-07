@@ -1,0 +1,114 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHero from "../components/PageHero.astro";
+import { contact } from "../data/site";
+import { CHAT_RETENTION_MONTHS } from "../lumi/retention";
+
+// Keep this page in step with what the code does (retention, providers, what Lumi stores).
+const updated = "7 December 2026";
+---
+
+<BaseLayout title="Privacy Policy" description="How ilumo Technologies collects, uses and protects your personal information, including chats with Lumi.">
+  <PageHero
+    eyebrow="Privacy"
+    title="Privacy Policy"
+    lead={`How we collect, use and protect your information. Last updated ${updated}.`}
+    crumbs={[{ label: "Privacy Policy", href: "/privacy" }]}
+  />
+
+  <section class="section">
+    <div class="container legal">
+      <h2>1. Who we are</h2>
+      <p>
+        This website and Lumi, our AI assistant on the website and WhatsApp, are run by ilumo Technologies, based in
+        Benin City, Edo State, Nigeria ("ilumo", "we", "us"). If you have any question about your information, email
+        us at <a href={`mailto:${contact.email}`}>{contact.email}</a> or call or WhatsApp {contact.phoneDisplay}.
+      </p>
+
+      <h2>2. What we collect</h2>
+      <ul>
+        <li><strong>When you chat with Lumi on our website:</strong> the messages you send and Lumi's replies, and a random conversation number your browser keeps for 24 hours so the chat continues across pages.</li>
+        <li><strong>When you message us on WhatsApp:</strong> your WhatsApp number, your WhatsApp profile name, and the messages you send and receive.</li>
+        <li><strong>When you ask us to contact you or book a demo:</strong> the details you choose to give, such as your name, phone number, email, organisation and what you need.</li>
+        <li><strong>When you use our contact form:</strong> the form opens your own email app, and we receive the email you send.</li>
+        <li><strong>Basic technical data:</strong> our hosting provider processes your IP address and browser details to deliver the site and protect it from abuse. We use your IP address briefly to limit how many messages can be sent in a short time.</li>
+      </ul>
+      <p>We don't use advertising trackers, and we don't sell your information.</p>
+
+      <h2>3. How we use it</h2>
+      <ul>
+        <li>To answer your questions and reply to your messages.</li>
+        <li>To follow up when you ask for a quote, a demo, training or a call back.</li>
+        <li>To improve Lumi and our services, for example by finding questions Lumi could not answer.</li>
+        <li>To keep our website and services secure and prevent misuse.</li>
+      </ul>
+      <p>
+        We rely on your consent when you choose to chat with us or share your details, and on our legitimate interest
+        in running and improving our services securely.
+      </p>
+
+      <h2>4. About Lumi, our AI assistant</h2>
+      <p>
+        Lumi is an AI assistant, not a person, and it can make mistakes. To write its replies, your messages are sent to
+        AI providers (currently Google's Gemini and Groq). These providers may store messages and, under their own
+        terms, may use them to improve their services. Please don't share sensitive personal information, passwords,
+        or bank or card details in the chat. You can ask to speak to a person at any time.
+      </p>
+
+      <h2>5. Who we share it with</h2>
+      <p>We share information only with the service providers that help us run our services:</p>
+      <ul>
+        <li>Vercel (website hosting)</li>
+        <li>Neon (database for chats and enquiries)</li>
+        <li>Google (Gemini AI, and Google Sheets where we keep enquiries)</li>
+        <li>Groq (backup AI provider)</li>
+        <li>Resend (email alerts to our team about new enquiries)</li>
+        <li>Meta (WhatsApp messaging)</li>
+      </ul>
+      <p>
+        Some of these providers process information outside Nigeria. We choose established providers and share only
+        what is needed. We may also disclose information if the law requires it.
+      </p>
+
+      <h2>6. How long we keep it</h2>
+      <ul>
+        <li>Chats with Lumi are deleted automatically {CHAT_RETENTION_MONTHS} months after the last message.</li>
+        <li>Enquiry details (such as a quote or demo request) are kept while we are discussing or working with you, and then for as long as reasonably needed for our records, unless you ask us to delete them sooner.</li>
+        <li>The conversation number in your browser expires after 24 hours. You can also clear it by starting a new chat or clearing your browser's site data.</li>
+      </ul>
+
+      <h2>7. Your rights</h2>
+      <p>
+        Under the Nigeria Data Protection Act 2023 and other laws that may apply to you, you can ask us to: tell you what
+        information we hold about you and give you a copy; correct it; delete it; stop or limit how we use it; or
+        withdraw your consent. Email <a href={`mailto:${contact.email}`}>{contact.email}</a> and we will respond
+        promptly. If you are not satisfied, you can complain to the Nigeria Data Protection Commission.
+      </p>
+
+      <h2>8. Children</h2>
+      <p>
+        This website and Lumi are meant for adults, such as business owners, school leaders, teachers and parents.
+        Student information in our school products (ResultPeak AI and JDSmartLearn AI) is handled under our agreements
+        with each school, not under this page.
+      </p>
+
+      <h2>9. Security</h2>
+      <p>
+        We protect your information with access controls, encrypted connections and reputable providers. No system is
+        perfectly secure, so please avoid sharing sensitive information in chats.
+      </p>
+
+      <h2>10. Changes to this policy</h2>
+      <p>If we change how we handle your information, we will update this page and the date at the top.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  .legal { max-width: 760px; }
+  .legal h2 { font-size: 1.3rem; margin-top: 2.2rem; }
+  .legal h2:first-child { margin-top: 0; }
+  .legal ul { padding-left: 1.2rem; margin: 0 0 1em; }
+  .legal li { margin-bottom: 0.5em; }
+  .legal a { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+</style>

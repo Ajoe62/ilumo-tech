@@ -1,0 +1,59 @@
+---
+import AdminLayout from "../../layouts/AdminLayout.astro";
+import { getLumiServer } from "../../lumi/server";
+import { unansweredQuestions } from "../../lumi/db/admin";
+import { channelLabel, when } from "../../lumi/admin/format";
+
+export const prerender = false;
+
+const { sql } = getLumiServer();
+const days = [7, 30, 90].includes(Number(Astro.url.searchParams.get("days"))) ? Number(Astro.url.searchParams.get("days")) : 30;
+let rows, loadError;
+if (sql) {
+  try {
+    rows = await unansweredQuestions(sql, days, 200);
+  } catch (err) {
+    loadError = err instanceof Error ? err.message : String(err);
+  }
+}
+---
+
+<AdminLayout title="Unanswered questions" active="unanswered">
+  <h1>Questions Lumi couldn't answer</h1>
+  <p class="admin-sub">
+    Times Lumi said it didn't have a detail. Each one is a chance to make Lumi better: add the answer to
+    <code>docs/lumi/company-facts.md</code> (the matching question, or section 8 "Other questions customers often ask"),
+    then redeploy. Lumi uses the new answer from then on.
+  </p>
+
+  {!sql && <p class="admin-notice">The database isn't connected yet (DATABASE_URL is empty).</p>}
+  {loadError && <p class="admin-error">Couldn't load: {loadError}</p>}
+
+  <nav class="admin-filters" aria-label="Time range">
+    {[7, 30, 90].map((d) => <a href={`/admin/unanswered?days=${d}`} aria-current={days === d ? "page" : undefined}>Last {d} days</a>)}
+  </nav>
+
+  {
+    rows && (
+      <div class="admin-card admin-table-wrap">
+        {rows.length === 0 ? (
+          <p class="admin-muted">Nothing in this period. Lumi had an answer every time.</p>
+        ) : (
+          <table class="admin-table">
+            <thead><tr><th>When</th><th>The question</th><th>What Lumi said</th><th></th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr>
+                  <td class="admin-muted">{when(r.created_at)}<br /><span class={`admin-pill admin-pill--${r.channel}`}>{channelLabel(r.channel)}</span></td>
+                  <td><strong>{r.question}</strong></td>
+                  <td><div class="admin-clip admin-muted">{r.answer}</div></td>
+                  <td><a href={`/admin/conversations/${encodeURIComponent(r.conversation_id)}`}>Chat</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    )
+  }
+</AdminLayout>

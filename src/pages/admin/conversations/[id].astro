@@ -1,0 +1,56 @@
+---
+import AdminLayout from "../../../layouts/AdminLayout.astro";
+import { getLumiServer } from "../../../lumi/server";
+import { getConversation } from "../../../lumi/db/admin";
+import { channelLabel, leadTypeLabel, when, whatsappLink } from "../../../lumi/admin/format";
+
+export const prerender = false;
+
+const { sql } = getLumiServer();
+const id = Astro.params.id ?? "";
+const data = sql ? await getConversation(sql, id) : undefined;
+if (sql && !data) return Astro.redirect("/admin/conversations");
+const wa = whatsappLink(data?.conversation.contact);
+---
+
+<AdminLayout title="Conversation" active="conversations">
+  <p><a class="admin-muted" href="/admin/conversations">← All conversations</a></p>
+  {!sql && <p class="admin-notice">The database isn't connected yet (DATABASE_URL is empty).</p>}
+  {
+    data && (
+      <>
+        <h1>{data.conversation.contact_name ?? data.conversation.contact ?? "Website visitor"}</h1>
+        <p class="admin-sub">
+          <span class={`admin-pill admin-pill--${data.conversation.channel}`}>{channelLabel(data.conversation.channel)}</span>{" "}
+          Started {when(data.conversation.started_at)} · {data.conversation.message_count} messages
+          {wa && <> · <a href={wa} target="_blank" rel="noopener">Open in WhatsApp</a></>}
+        </p>
+
+        {data.leads.length > 0 && (
+          <section class="admin-card">
+            <h2>Saved from this chat</h2>
+            <ul>
+              {data.leads.map((l) => (
+                <li>
+                  <strong>{leadTypeLabel(l.type)}</strong>: {[l.name, l.phone, l.email, l.interest].filter(Boolean).join(" · ")}{" "}
+                  <span class={`admin-pill admin-pill--${l.status}`}>{l.status}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section class="admin-card admin-chat" aria-label="Messages">
+          {data.messages.map((m) => (
+            <div class={`admin-msg admin-msg--${m.role}`}>
+              {m.content}
+              <time datetime={new Date(m.created_at).toISOString()}>
+                {when(m.created_at)}{m.model ? ` · ${m.model}` : ""}
+              </time>
+            </div>
+          ))}
+        </section>
+      </>
+    )
+  }
+</AdminLayout>

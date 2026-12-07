@@ -185,6 +185,56 @@ export const projects: Project[] = [
     links: [{ label: "Visit jdsmartlearn.vercel.app", href: "https://jdsmartlearn.vercel.app" }],
   },
 
+  {
+    slug: "lumi-ai-assistant",
+    title: "Lumi, the ilumo AI Assistant",
+    pillar: "automation-agents",
+    alsoIn: ["own-product"],
+    industry: "Businesses",
+    client: "Built and run by ilumo",
+    type: "AI customer-service assistant for website and WhatsApp",
+    status: "Live",
+    summary: "An AI assistant that answers customers on the website and WhatsApp around the clock, and hands real leads to the team.",
+    challenge:
+      "Customers ask the same questions at all hours: what do you do, how much does it cost, can I see your work? Replying to every one by hand is slow, answers vary from person to person, and enquiries that arrive at night or at weekends can go cold before anyone replies.",
+    built:
+      "Lumi is our own AI assistant, and a working example of the agents we build for clients. It answers in our brand voice on the website and on WhatsApp, using only facts the team has approved. When someone is ready for a quote, a demo or a person, it collects their details with their permission and delivers the lead to the team straight away.",
+    highlights: [
+      "Answers on the website and WhatsApp from one shared brain",
+      "Uses only approved company facts, and says so when a detail isn't confirmed, instead of guessing",
+      "Collects leads and demo requests, confirms the details, then sends them to email, a Google Sheet and a database",
+      "Hands over to a person on request, or when a customer has a complaint",
+      "Shows real portfolio projects as cards during the chat",
+      "Replies in Nigerian Pidgin when customers write in Pidgin",
+      "Switches automatically to a backup AI model if the main one is unavailable",
+      "A private dashboard for leads, conversations and questions Lumi couldn't answer",
+    ],
+    howItWorks: [
+      {
+        title: "The team writes down the facts",
+        text: "Services, prices, hours and policies live in one simple form. Anything left blank, Lumi won't guess.",
+      },
+      {
+        title: "Customers chat anytime",
+        text: "On the website or WhatsApp, Lumi answers in seconds, points people to the right service and shows relevant work.",
+      },
+      {
+        title: "Real leads reach the team",
+        text: "When someone wants a quote, a demo or a person, the team gets their details at once, with the conversation attached.",
+      },
+    ],
+    result:
+      "Customers get accurate answers at any hour, and the team spends its time on real leads instead of repeating the same replies. Every question Lumi couldn't answer becomes a short list of facts to add, so it improves week by week.",
+    metrics: [
+      { value: "2", label: "channels from one assistant: website and WhatsApp" },
+      { value: "77", label: "test conversations checked before each release" },
+      { value: "3", label: "AI models, with automatic switch-over if one is down" },
+    ],
+    stack: ["Astro", "TypeScript", "Vercel AI SDK", "Google Gemini", "Groq", "WhatsApp Cloud API", "Neon Postgres", "Google Sheets", "Resend", "Vercel"],
+    links: [{ label: "Try Lumi: open the chat on any page", href: "/" }],
+    draft: true, // needs screenshots (public/work/lumi-ai-assistant/cover.webp and mobile.webp) and approval of the text
+  },
+
   // ---------------------------------------------------------------- Software & AI Development
   {
     slug: "famu-soe-capstone-hub",
