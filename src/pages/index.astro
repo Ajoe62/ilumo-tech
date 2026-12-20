@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Hero from "../components/Hero.astro";
+import TrustRow from "../components/TrustRow.astro";
 import HomeServices from "../components/HomeServices.astro";
 import FeaturedService from "../components/FeaturedService.astro";
 import ProductCards from "../components/ProductCards.astro";
@@ -11,15 +12,16 @@ import CtaBand from "../components/CtaBand.astro";
 
 <BaseLayout>
   <Hero />
+  <TrustRow />
   <HomeServices />
   <FeaturedService />
   <HomeWork />
 
-  <section class="section surface" aria-labelledby="products-title">
+  <section class="section rule" aria-labelledby="products-title">
     <div class="container products-teaser">
       <div class="section-head left">
         <h2 id="products-title">Education platforms built by ilumo</h2>
-        <p>Products we own and build to help schools assess students, automate grading and improve learning.</p>
+        <p>ResultPeak AI runs exams that grade themselves and builds term result sheets. JDSmartLearn AI turns a teacher's lesson into summaries, practice questions and marking guides.</p>
         <a href="/products" class="btn btn-primary">View our products</a>
       </div>
       <ProductCards compact />

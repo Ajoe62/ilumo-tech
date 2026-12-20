@@ -1,35 +1,25 @@
 ---
 import { domainHref } from "../data/site";
 
-// Background clips, played in this order. Add or remove a line to change the rotation.
-const clips = ["/videos/hero-1.mp4", "/videos/hero-2.mp4", "/videos/hero-3.mp4", "/videos/hero-4.mp4"];
+// One background clip. Swap the file here to change it; the poster shows until it plays
+// (and stays, for visitors who prefer reduced motion).
+const clip = { src: "/videos/hero-1.mp4", poster: "/videos/hero-poster.jpg" };
 ---
 
 <section class="hero">
   <div class="hero-video-bg" aria-hidden="true">
-    {
-      clips.map((src, i) => (
-        <video
-          class="hero-vid"
-          muted
-          playsinline
-          autoplay={i === 0}
-          preload={i === 0 ? "auto" : "none"}
-          poster={i === 0 ? "/videos/hero-poster.jpg" : undefined}
-        >
-          <source src={src} type="video/mp4" />
-        </video>
-      ))
-    }
+    <video class="hero-vid" muted loop playsinline preload="auto" poster={clip.poster}>
+      <source src={clip.src} type="video/mp4" />
+    </video>
   </div>
   <div class="hero-vignette" aria-hidden="true"></div>
 
   <div class="container hero-content">
-    <p class="eyebrow">AI · Software · Education · Media</p>
+    <p class="eyebrow">A technology company in Benin City, Nigeria</p>
     <h1>Technology that works for people and businesses</h1>
     <p class="lead">
-      We build AI agents, software and education tools that help businesses, schools and people
-      work smarter.
+      We build AI agents, websites and school platforms, and we stay on to run and improve them.
+      Clients include schools in Benin City, a US university, a consulting firm and a youth foundation.
     </p>
     <div class="hero-actions">
       <a href={domainHref("ai-automation")} class="btn btn-primary">Automate your business</a>
@@ -39,67 +29,8 @@ const clips = ["/videos/hero-1.mp4", "/videos/hero-2.mp4", "/videos/hero-3.mp4",
 </section>
 
 <script>
-  const FADE_MS = 1500;
-
-  // Cross-fade an element's opacity; the CSS transition does the animation.
-  function fade(el: HTMLElement, opacity: number, onComplete?: () => void) {
-    el.style.opacity = String(opacity);
-    if (!onComplete) return;
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      el.removeEventListener("transitionend", finish);
-      onComplete();
-    };
-    el.addEventListener("transitionend", finish);
-    setTimeout(finish, FADE_MS + 100); // fallback if transitionend never fires
+  const video = document.querySelector<HTMLVideoElement>(".hero-vid");
+  if (video && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    video.play().catch(() => {});
   }
-
-  // Start buffering a clip ahead of time (preload="none" alone would ignore load()).
-  function warm(v: HTMLVideoElement) {
-    if (v.preload === "auto") return;
-    v.preload = "auto";
-    v.load();
-  }
-
-  function heroVideo() {
-    const vids = Array.from(document.querySelectorAll<HTMLVideoElement>(".hero-vid"));
-    if (!vids.length) return;
-
-    // Respect reduced motion: hide videos, leave the static gradient background.
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      vids.forEach((v) => {
-        v.pause();
-        v.style.display = "none";
-      });
-      return;
-    }
-
-    vids[0].style.opacity = "1";
-    let current = 0;
-
-    const advance = (from: number) => {
-      const to = (from + 1) % vids.length;
-      if (to === from) {
-        // Single clip: just replay it.
-        vids[from].currentTime = 0;
-        vids[from].play().catch(() => {});
-        return;
-      }
-      vids[to].play().catch(() => {});
-      fade(vids[to], 1);
-      fade(vids[from], 0, () => {
-        vids[from].pause();
-        vids[from].currentTime = 0;
-      });
-      current = to;
-      warm(vids[(to + 1) % vids.length]); // warm up the clip after next
-    };
-
-    vids.forEach((v, i) => v.addEventListener("ended", () => { if (i === current) advance(i); }));
-    if (vids.length > 1) warm(vids[1]); // warm up the second clip
-  }
-
-  heroVideo();
 </script>

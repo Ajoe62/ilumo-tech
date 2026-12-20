@@ -1,6 +1,6 @@
 ---
-// Stacked, equal-height row cards for the services page.
-// Each row is a teaser; the full details live on /services/<id>.
+// The services page index: one divided row per service, with the full description.
+// The details live on /services/<id>.
 import { domainHref, type Domain } from "../data/site";
 
 interface Props {
@@ -10,26 +10,24 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<ol class="svc-list">
+<ol class="svc-index">
   {
     items.map((domain) => (
       <li>
-        <a href={domainHref(domain.id)} class="svc-row svc-light">
-          <div class="svc-row-num">
-            <span class="svc-row-label">{domain.label}</span>
-          </div>
-          <div class="svc-row-body">
-            <h2 class="svc-row-title">{domain.title}</h2>
-            <p class="svc-row-text">{domain.description.replace(/<[^>]+>/g, "")}</p>
-            <ul class="svc-row-tags" aria-label="Includes">
+        <a href={domainHref(domain.id)} class="svc-entry">
+          <span class="svc-entry-label">{domain.label}</span>
+          <div class="svc-entry-body">
+            <h2>{domain.title}</h2>
+            <p>{domain.description.replace(/<[^>]+>/g, "")}</p>
+            <ul class="svc-entry-tags" aria-label="Includes">
               {domain.tags.map((tag) => <li>{tag}</li>)}
             </ul>
           </div>
-          <span class="svc-row-go">
-            <span class="svc-row-go-text">View details</span>
-            <span class="svc-arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-            </span>
+          <span class="svc-entry-go">
+            <span class="svc-entry-go-text">View details</span>
+            <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
           </span>
         </a>
       </li>

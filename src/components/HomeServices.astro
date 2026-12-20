@@ -1,36 +1,15 @@
 ---
-import DomainIcon from "./DomainIcon.astro";
-import { domains, domainHref } from "../data/site";
+import ServiceLines from "./ServiceLines.astro";
+import { domains } from "../data/site";
 ---
 
 <section class="section" aria-labelledby="services-title">
-  <div class="container">
-    <div class="home-head">
-      <div>
-        <h2 id="services-title">Six ways we make technology work for you</h2>
-      </div>
+  <div class="container split-section">
+    <div class="split-head">
+      <h2 id="services-title">What we do</h2>
+      <p>One team for the software, the AI, the content and the training, so nothing gets lost between suppliers.</p>
       <a href="/services" class="text-link">View all services →</a>
     </div>
-
-    <ul class="hs-grid">
-      {
-        domains.map((d) => (
-          <li>
-            <a href={domainHref(d.id)} class="hs-card">
-              <span class="hs-icon">
-                <DomainIcon id={d.id} />
-              </span>
-              <div class="hs-body">
-                <h3>{d.shortTitle}</h3>
-                <p>{d.tagline}</p>
-              </div>
-              <svg class="hs-arrow" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+    <ServiceLines items={domains} />
   </div>
 </section>

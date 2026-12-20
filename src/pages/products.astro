@@ -12,7 +12,7 @@ import { workHref } from "../data/work";
   description="ResultPeak AI and JDSmartLearn AI: education technology products built by ilumo Technologies."
 >
   <PageHero
-    eyebrow="Our Products"
+    eyebrow="Our products"
     title="Education platforms built by ilumo"
     lead="We design, own and continuously improve products that help schools manage assessments, automate grading, support teachers and improve how students learn."
     crumbs={[{ label: "Products", href: "/products" }]}
@@ -20,7 +20,7 @@ import { workHref } from "../data/work";
 
   {
     products.map((p, i) => (
-      <section class:list={["section", "product-feature", { surface: i % 2 === 0 }]} id={p.id}>
+      <section class:list={["section", "product-feature", { rule: i > 0 }]} id={p.id}>
         <div class:list={["container", "detail-grid", { reverse: i % 2 === 1 }]}>
           <div class="detail-copy">
             <div class:list={["product-badge", "lg", { alt: i % 2 === 1 }]}>{p.badge}</div>
@@ -41,7 +41,7 @@ import { workHref } from "../data/work";
     ))
   }
 
-  <section class="section">
+  <section class="section rule">
     <div class="container split-note">
       <a href="/services/education-technology">
         <h3>Part of our Education Technology work</h3>

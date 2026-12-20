@@ -74,6 +74,7 @@ export interface Project {
   alsoIn?: PillarId[]; // also listed under these pillars (e.g. an own product that is also automation work)
   industry: Industry;
   client: string; // real name only with permission, otherwise a description
+  clientShort?: string; // shorter name for trust rows; defaults to the client name up to the first comma
   type: string; // what it is, in plain words: "School website", "Learning platform"…
   year?: string;
   status?: string; // e.g. "Live", "In beta"
@@ -242,6 +243,7 @@ export const projects: Project[] = [
     pillar: "software-ai",
     industry: "Education",
     client: "Florida A&M University, School of the Environment",
+    clientShort: "Florida A&M University",
     type: "University workflow platform",
     status: "Preparing for beta in FAMU's Canvas",
     summary: "One place inside Canvas for capstone milestones, lab-hour logs and advisor approvals.",
@@ -293,6 +295,7 @@ export const projects: Project[] = [
     pillar: "software-ai",
     industry: "Businesses",
     client: "ISRION International Ltd",
+    clientShort: "ISRION International",
     type: "Corporate website & newsroom",
     status: "Live",
     summary: "A credible home for a consulting firm's technical work, with a newsroom its own team can publish to.",
@@ -331,6 +334,7 @@ export const projects: Project[] = [
     pillar: "software-ai",
     industry: "Non-profits",
     client: "Dynamic Youth Empowerment & Advocacy (YEA) Foundation",
+    clientShort: "YEA Foundation",
     type: "Community & member platform",
     status: "Live",
     summary: "More than a website: young people join, enrol in courses, find mentors, register for events and apply for jobs.",
@@ -454,6 +458,7 @@ export const projects: Project[] = [
     pillar: "social-media",
     industry: "Businesses",
     client: "ISRION International Ltd",
+    clientShort: "ISRION International",
     type: "Monthly social media management",
     year: "2026",
     status: "Ongoing since October 2026",
@@ -508,3 +513,12 @@ export const publishedProjects = projects.filter((p) => !p.draft);
 export const inPillar = (p: Project, id: PillarId) => p.pillar === id || !!p.alsoIn?.includes(id);
 
 export const workHref = (slug: string) => `/work/${slug}`;
+
+// Client names for trust rows, shown as text (not logos). Own products and unconfirmed clients are left out.
+export const clientNames = [
+  ...new Set(
+    visibleProjects
+      .filter((p) => !inPillar(p, "own-product") && !p.client.startsWith("["))
+      .map((p) => p.clientShort ?? p.client.split(",")[0])
+  ),
+];

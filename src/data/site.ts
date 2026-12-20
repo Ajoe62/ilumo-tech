@@ -199,7 +199,7 @@ export const nav = [
   },
   { label: "Products", href: "/products" },
   // "Our Work" appears in the menu once at least one project is published (not a draft)
-  ...(visibleProjects.length > 0 ? [{ label: "Our Work", href: "/work" }] : []),
+  ...(visibleProjects.length > 0 ? [{ label: "Our work", href: "/work" }] : []),
   {
     label: "AI & Automation",
     href: domainHref("ai-automation"),
@@ -216,23 +216,23 @@ export const products = [
     id: "resultpeak-ai",
     name: "ResultPeak AI",
     badge: "RP",
-    summary: "Assessment and result management for schools.",
+    summary: "Exams that grade themselves, and term result sheets built from the scores.",
     description:
-      "Assessment and result management that helps schools automate grading and process results faster and more accurately.",
+      "AI drafts question banks for teachers to review, assessments are scored instantly, and continuous assessment and exam scores become term result sheets automatically.",
   },
   {
     id: "jdsmartlearn-ai",
     name: "JDSmartLearn AI",
     badge: "JD",
-    summary: "An AI-powered learning platform.",
+    summary: "Turns a teacher's lesson into summaries, practice questions and marking guides.",
     description:
-      "An AI-powered learning platform that supports teachers and helps students learn in a smarter, more personal way.",
+      "A teacher adds a lesson, AI drafts a summary, practice questions and a marking guide, and the teacher reviews them before students see them. Students can save materials and read them offline on shared phones.",
   },
 ];
 
 export const steps = [
   { title: "Tell us your goal", text: "Share the problem you want to solve or the skill you want to build." },
-  { title: "We plan together", text: "We recommend the right solution, timeline and approach for you." },
-  { title: "We build or train", text: "We deliver the product, campaign or training — with you at every step." },
-  { title: "You grow", text: "We stay with you through support, management and improvement." },
+  { title: "We plan together", text: "We agree on what to build, the timeline and the approach before work starts." },
+  { title: "We build or train", text: "We deliver the product, campaign or training, and you review it at each stage." },
+  { title: "We stay on", text: "Support, updates and management after launch, for as long as you need them." },
 ];

@@ -4,7 +4,7 @@
 
 /* ---------- Thumbnail frame: same backdrop + window for every project ---------- */
 .work-cover {
-  --cover-bg: linear-gradient(135deg, var(--navy-card) 0%, var(--blue) 100%);
+  --cover-bg: var(--surface);
   position: relative;
   aspect-ratio: 16 / 10;
   padding: 7% 8% 0;
@@ -14,9 +14,6 @@
   background: var(--cover-bg);
   overflow: hidden;
 }
-.work-cover.pillar-automation-agents { --cover-bg: linear-gradient(135deg, var(--navy) 0%, var(--green) 100%); }
-.work-cover.pillar-social-media { --cover-bg: linear-gradient(135deg, var(--blue) 0%, var(--sky) 100%); }
-.work-cover.pillar-own-product { --cover-bg: linear-gradient(135deg, var(--navy) 0%, var(--navy-card) 55%, var(--sky) 130%); }
 .work-window {
   width: 100%;
   height: 100%;
@@ -24,7 +21,9 @@
   flex-direction: column;
   border-radius: var(--r-md) var(--r-md) 0 0;
   background: #fff;
-  box-shadow: 0 -10px 40px -10px rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  box-shadow: 0 -4px 24px -12px rgba(0, 17, 41, 0.22);
   overflow: hidden;
   transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
@@ -88,8 +87,8 @@
 .work-meta .draft-badge { margin: 0; }
 
 /* ---------- Filters ---------- */
-.work-filters { display: grid; gap: 0.8rem; justify-items: center; margin-bottom: 2.5rem; }
-.filter-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem; }
+.work-filters { display: grid; gap: 0.8rem; justify-items: start; margin-bottom: 2.5rem; }
+.filter-row { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 0.5rem; }
 .filter-row.industry span { font-size: 0.85rem; color: var(--muted); margin-right: 0.25rem; }
 .filter-chip {
   font: 600 0.92rem var(--font-head);
@@ -202,7 +201,7 @@
   border-radius: 18px;
   border: 5px solid #0b1424;
   background: #0b1424;
-  box-shadow: 0 24px 50px -16px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 16px 32px -14px rgba(0, 17, 41, 0.35);
   overflow: hidden;
   transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
 }

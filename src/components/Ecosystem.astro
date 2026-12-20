@@ -2,31 +2,28 @@
 import { domains, domainHref } from "../data/site";
 ---
 
-<section class="section ecosystem" aria-labelledby="eco-title">
+<section class="section rule" aria-labelledby="eco-title">
   <div class="container">
     <div class="section-head">
       <h2 id="eco-title">More than a software company</h2>
       <p>
-        ilumo Technologies brings together AI, technology, media, education and digital skills —
+        ilumo Technologies brings together AI, technology, media, education and digital skills:
         six complementary areas that strengthen one another.
       </p>
     </div>
 
-    <div class="eco-diagram reveal">
-      <div class="eco-center">
-        <img src="/images/ilumo-mark.svg" alt="" />
-        <strong>ilumo Technologies</strong>
-        <span>AI, technology, media, education &amp; digital skills</span>
-      </div>
+    <ul class="eco-grid">
       {
-        domains.map((d, i) => (
-          <a href={domainHref(d.id)} class={`eco-node n${i + 1}`}>
-            <strong>{d.shortTitle}</strong>
-            <span>{d.ecosystemNote}</span>
-          </a>
+        domains.map((d) => (
+          <li>
+            <a href={domainHref(d.id)} class="eco-cell">
+              <strong>{d.shortTitle}</strong>
+              <span>{d.ecosystemNote}</span>
+            </a>
+          </li>
         ))
       }
-    </div>
+    </ul>
 
     <div class="split-note">
       <a href="/products">

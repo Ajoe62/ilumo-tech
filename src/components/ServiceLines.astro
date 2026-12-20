@@ -1,0 +1,30 @@
+---
+// Services as a divided list: icon, name, one line, arrow. Used on the home page and under each service page.
+import DomainIcon from "./DomainIcon.astro";
+import { domainHref, type Domain } from "../data/site";
+
+interface Props {
+  items: Domain[];
+}
+
+const { items } = Astro.props;
+---
+
+<ul class="svc-lines">
+  {
+    items.map((d) => (
+      <li>
+        <a href={domainHref(d.id)} class="svc-line">
+          <span class="svc-line-icon">
+            <DomainIcon id={d.id} />
+          </span>
+          <h3>{d.shortTitle}</h3>
+          <p>{d.tagline}</p>
+          <svg class="arrow-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </a>
+      </li>
+    ))
+  }
+</ul>

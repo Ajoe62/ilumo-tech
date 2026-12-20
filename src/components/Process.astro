@@ -2,16 +2,16 @@
 import { steps } from "../data/site";
 ---
 
-<section class="section process" aria-labelledby="process-title">
+<section class="section rule process" aria-labelledby="process-title">
   <div class="container">
     <div class="section-head">
-      <h2 id="process-title">Simple steps to working with us</h2>
+      <h2 id="process-title">How working with us goes</h2>
     </div>
     <ol class="steps">
       {
         steps.map((s, i) => (
           <li>
-            <span>{i + 1}</span>
+            <span class="step-num">{String(i + 1).padStart(2, "0")}</span>
             <h3>{s.title}</h3>
             <p>{s.text}</p>
           </li>

@@ -6,7 +6,7 @@ import WorkCard from "../../components/WorkCard.astro";
 import Process from "../../components/Process.astro";
 import CtaBand from "../../components/CtaBand.astro";
 import WorkFilterScript from "../../components/WorkFilterScript.astro";
-import { pillars, visibleProjects, getPillar, workHref, inPillar, type PillarId } from "../../data/work";
+import { pillars, visibleProjects, clientNames, getPillar, workHref, inPillar, type PillarId } from "../../data/work";
 import { contactHref } from "../../data/site";
 
 const featured = visibleProjects.find((p) => p.featured);
@@ -26,8 +26,6 @@ const stats = [
 // Three real screenshots for the hero: featured first, then the next ones with covers
 const heroShots = [...visibleProjects.filter((p) => p.featured && p.cover), ...visibleProjects.filter((p) => !p.featured && p.cover)].slice(0, 3);
 heroShots.push(heroShots.shift()!); // featured goes last, so it sits in front
-// Client names shown as text (not logos); own products are excluded
-const clients = [...new Set(visibleProjects.filter((p) => !inPillar(p, "own-product") && !p.client.startsWith("[")).map((p) => p.client.split(",")[0]))];
 ---
 
 <BaseLayout
@@ -35,10 +33,10 @@ const clients = [...new Set(visibleProjects.filter((p) => !inPillar(p, "own-prod
   description="Case studies from ilumo Technologies: software and AI products, AI automation and agents, and social media management for brands, businesses and schools."
 >
   <PageHero
-    eyebrow="Our Work"
-    title="Work that works for people and businesses"
+    eyebrow="Our work"
+    title="Selected work"
     lead="Real problems, what we built, and what changed. Pick the kind of help you need, or browse everything."
-    crumbs={[{ label: "Our Work", href: "/work" }]}
+    crumbs={[{ label: "Our work", href: "/work" }]}
   >
     <div slot="actions" class="hero-actions">
       <a href="#projects" class="btn btn-primary">See the projects</a>
@@ -70,11 +68,11 @@ const clients = [...new Set(visibleProjects.filter((p) => !inPillar(p, "own-prod
               </div>
             ))}
           </dl>
-          {clients.length > 0 && (
+          {clientNames.length > 0 && (
             <div class="client-strip">
               <span>Organisations we've built for</span>
               <ul>
-                {clients.map((c) => <li>{c}</li>)}
+                {clientNames.map((c) => <li>{c}</li>)}
               </ul>
             </div>
           )}
@@ -83,10 +81,10 @@ const clients = [...new Set(visibleProjects.filter((p) => !inPillar(p, "own-prod
     )
   }
 
-  <section class="section surface" aria-labelledby="pillars-title">
+  <section class="section" aria-labelledby="pillars-title">
     <div class="container">
       <div class="section-head">
-        <h2 id="pillars-title">Three ways we help you grow</h2>
+        <h2 id="pillars-title">Browse by the kind of help you need</h2>
       </div>
       <div class="pillar-doors">
         {
@@ -137,7 +135,7 @@ const clients = [...new Set(visibleProjects.filter((p) => !inPillar(p, "own-prod
     )
   }
 
-  <section class:list={["section", { surface: !!featured }]} id="projects" aria-labelledby="projects-title">
+  <section class:list={["section", { rule: !!featured }]} id="projects" aria-labelledby="projects-title">
     <div class="container">
       <div class="section-head">
         <h2 id="projects-title">Browse our projects</h2>
