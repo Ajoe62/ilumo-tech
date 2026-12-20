@@ -11,7 +11,7 @@ export const contact = {
 
 export const site = {
   name: "ilumo Technologies",
-  title: "ilumo Technologies — Technology That Works for People and Businesses",
+  title: "ilumo Technologies | Technology that works for people and businesses",
   description:
     "ilumo Technologies builds AI agents and automations that help brands and businesses work smarter, alongside education technology, custom software, digital media and practical digital skills training.",
   motto: "We build. We empower. We help you grow.",

@@ -10,7 +10,7 @@ interface Props {
 }
 
 const {
-  eyebrow = "What We Do",
+  eyebrow,
   title = "Six domains. One goal: making technology work for you.",
   text = "Each area solves a clear problem, whether you're a school, a business, a brand or an individual.",
   exclude,
@@ -22,7 +22,7 @@ const items = domains.filter((d) => d.id !== exclude);
 <section class="section surface" aria-labelledby="domains-title">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">{eyebrow}</p>
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
       <h2 id="domains-title">{title}</h2>
       {text && <p>{text}</p>}
     </div>

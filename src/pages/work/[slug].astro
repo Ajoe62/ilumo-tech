@@ -84,11 +84,11 @@ const more = [
 
   <section class="section">
     <div class="container case-body">
-      <div class="case-block reveal">
+      <div class="case-block">
         <p class="case-step"><span>1</span> The challenge</p>
         <p class="case-text">{project.challenge}</p>
       </div>
-      <div class="case-block reveal">
+      <div class="case-block">
         <p class="case-step"><span>2</span> What we built</p>
         <p class="case-text">{project.built}</p>
         {
@@ -110,7 +110,6 @@ const more = [
       <section class="showcase" aria-labelledby="showcase-title">
         <div class="container">
           <div class="section-head">
-            <p class="eyebrow">The finished product</p>
             <h2 id="showcase-title">Designed for every screen</h2>
             <p>Most visitors arrive on a phone, so every layout is designed for phones as carefully as for desktops.</p>
           </div>
@@ -133,7 +132,6 @@ const more = [
       <section class="showcase gallery-section" aria-labelledby="gallery-title">
         <div class="container">
           <div class="section-head">
-            <p class="eyebrow">The finished work</p>
             <h2 id="gallery-title">{project.gallery.title}</h2>
             {project.gallery.text && <p>{project.gallery.text}</p>}
           </div>
@@ -159,7 +157,7 @@ const more = [
       <ol class="how-steps">
         {
           project.howItWorks.map((s, i) => (
-            <li class="how-step reveal">
+            <li class="how-step">
               {s.media && (
                 <figure class="how-media">
                   {s.media.kind === "video" ? (
@@ -183,14 +181,14 @@ const more = [
 
   <section class="section">
     <div class="container case-body">
-      <div class="case-block result reveal">
+      <div class="case-block result">
         <p class="case-step"><span>4</span> The result</p>
         <p class="case-text">{project.result}</p>
       </div>
 
       {
         project.quote && (
-          <figure class="case-quote reveal">
+          <figure class="case-quote">
             <blockquote>“{project.quote.text}”</blockquote>
             <figcaption>
               <strong>{project.quote.name}</strong>, {project.quote.role}
@@ -223,7 +221,6 @@ const more = [
       <section class="section surface" aria-labelledby="more-title">
         <div class="container">
           <div class="section-head">
-            <p class="eyebrow">More Work</p>
             <h2 id="more-title">Keep exploring</h2>
           </div>
           <div class="work-grid two">

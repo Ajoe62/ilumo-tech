@@ -2,12 +2,14 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHero from "../components/PageHero.astro";
 import CtaBand from "../components/CtaBand.astro";
+import ProjectShot from "../components/ProjectShot.astro";
 import { products, contactHref } from "../data/site";
+import { workHref } from "../data/work";
 ---
 
 <BaseLayout
   title="Products"
-  description="ResultPeak AI and JDSmartLearn AI — education technology products built by ilumo Technologies."
+  description="ResultPeak AI and JDSmartLearn AI: education technology products built by ilumo Technologies."
 >
   <PageHero
     eyebrow="Our Products"
@@ -20,27 +22,20 @@ import { products, contactHref } from "../data/site";
     products.map((p, i) => (
       <section class:list={["section", "product-feature", { surface: i % 2 === 0 }]} id={p.id}>
         <div class:list={["container", "detail-grid", { reverse: i % 2 === 1 }]}>
-          <div class="detail-copy reveal">
+          <div class="detail-copy">
             <div class:list={["product-badge", "lg", { alt: i % 2 === 1 }]}>{p.badge}</div>
             <h2>{p.name}</h2>
             <p class="accent-line">{p.summary}</p>
             <p>{p.description}</p>
             <p class="who"><strong>Built for:</strong> schools, administrators, teachers and students.</p>
-            <a href={contactHref("education-technology", `${p.name} demo request`)} class="btn btn-primary">
-              Request a demo
-            </a>
-          </div>
-          <div class="product-shot reveal" aria-hidden="true">
-            <div class="mock-window">
-              <div class="mock-bar"><span></span><span></span><span></span></div>
-              <div class="mock-body">
-                <div class="mock-line w50"></div>
-                <div class="mock-tiles"><div></div><div></div><div></div></div>
-                <div class="mock-line w80"></div>
-                <div class="mock-line w60"></div>
-              </div>
+            <div class="hero-actions">
+              <a href={contactHref("education-technology", `${p.name} demo request`)} class="btn btn-primary">
+                Request a demo
+              </a>
+              <a href={workHref(p.id)} class="btn btn-ghost">Read the case study</a>
             </div>
           </div>
+          <ProjectShot slug={p.id} />
         </div>
       </section>
     ))

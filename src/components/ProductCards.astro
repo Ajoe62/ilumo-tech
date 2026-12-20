@@ -12,7 +12,7 @@ const { compact = false } = Astro.props;
 <div class="products">
   {
     products.map((p, i) => (
-      <article class:list={["product-card", compact || i % 2 === 1 ? "tone-light" : "tone-dark", "reveal"]}>
+      <article class="product-card tone-light">
         <div class:list={["product-badge", { alt: i % 2 === 1 }]}>{p.badge}</div>
         <div>
           <h3>{p.name}</h3>

@@ -12,11 +12,10 @@ const { items } = Astro.props;
 
 <ol class="svc-list">
   {
-    items.map((domain, i) => (
-      <li class="reveal">
-        <a href={domainHref(domain.id)} class:list={["svc-row", i % 2 === 0 ? "svc-dark" : "svc-light"]}>
+    items.map((domain) => (
+      <li>
+        <a href={domainHref(domain.id)} class="svc-row svc-light">
           <div class="svc-row-num">
-            <span class="svc-row-index">{domain.num}</span>
             <span class="svc-row-label">{domain.label}</span>
           </div>
           <div class="svc-row-body">

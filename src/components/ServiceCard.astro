@@ -4,16 +4,14 @@ import { domainHref, type Domain } from "../data/site";
 
 interface Props {
   domain: Domain;
-  tone: "dark" | "light";
 }
 
-const { domain, tone } = Astro.props;
+const { domain } = Astro.props;
 ---
 
-<a href={domainHref(domain.id)} class:list={["svc-card", `svc-${tone}`, "reveal"]}>
+<a href={domainHref(domain.id)} class="svc-card svc-light">
   <div class="svc-top">
     <span class="svc-icon"><DomainIcon id={domain.id} /></span>
-    <span class="svc-num">{domain.num}</span>
   </div>
 
   <h3 class="svc-title">{domain.title}</h3>

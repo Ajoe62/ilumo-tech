@@ -86,7 +86,6 @@ const clients = [...new Set(visibleProjects.filter((p) => !inPillar(p, "own-prod
   <section class="section surface" aria-labelledby="pillars-title">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow">What We Do</p>
         <h2 id="pillars-title">Three ways we help you grow</h2>
       </div>
       <div class="pillar-doors">
@@ -94,10 +93,9 @@ const clients = [...new Set(visibleProjects.filter((p) => !inPillar(p, "own-prod
           pillars.map((p) => (
             <a
               href={countFor(p.id) > 0 ? "#projects" : `/services/${p.domain}`}
-              class:list={["pillar-door", "reveal", `pillar-${p.id}`]}
+              class:list={["pillar-door", `pillar-${p.id}`]}
               data-filter-link={countFor(p.id) > 0 ? p.id : undefined}
             >
-              <span class="pillar-num">{p.num}</span>
               <h3>{p.title}</h3>
               <p>{p.promise}</p>
               <span class="text-link">
@@ -142,7 +140,6 @@ const clients = [...new Set(visibleProjects.filter((p) => !inPillar(p, "own-prod
   <section class:list={["section", { surface: !!featured }]} id="projects" aria-labelledby="projects-title">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow">Case Studies</p>
         <h2 id="projects-title">Browse our projects</h2>
       </div>
 

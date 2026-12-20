@@ -35,7 +35,7 @@ const ctaHref = contactHref(domain.id, domain.cta.subject);
 
 <BaseLayout title={domain.title} description={`${domain.tagline}. ${domain.description.replace(/<[^>]+>/g, "")}`}>
   <PageHero
-    eyebrow={`<span class="num">${domain.num}</span> ${domain.title}`}
+    eyebrow={domain.title}
     title={domain.tagline}
     lead={domain.description}
     crumbs={[
@@ -53,18 +53,16 @@ const ctaHref = contactHref(domain.id, domain.cta.subject);
   <section class="section" aria-labelledby="offer-title">
     <div class="container">
       <div class="section-head">
-        <p class="eyebrow">What We Offer</p>
         <h2 id="offer-title">How we can help</h2>
       </div>
       <ul class="offer-cards" data-count={domain.offers.length}>
         {
-          domain.offers.map((offer, i) => (
-            <li class:list={["offer-card", i % 2 === 0 ? "tone-dark" : "tone-light", "reveal"]}>
+          domain.offers.map((offer) => (
+            <li class="offer-card">
               <div class="offer-top">
                 <span class="offer-check" aria-hidden="true">
                   <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
                 </span>
-                <span class="offer-index">{String(i + 1).padStart(2, "0")}</span>
               </div>
               <h3>{offer}</h3>
             </li>
@@ -79,7 +77,6 @@ const ctaHref = contactHref(domain.id, domain.cta.subject);
       <section class="section surface" aria-labelledby="products-title">
         <div class="container products-teaser">
           <div class="section-head left">
-            <p class="eyebrow">Our Products</p>
             <h2 id="products-title">ResultPeak AI and JDSmartLearn AI</h2>
             <p>Education platforms we design, own and continuously improve for schools, teachers and students.</p>
             <a href="/products" class="btn btn-primary">View our products</a>
@@ -92,7 +89,7 @@ const ctaHref = contactHref(domain.id, domain.cta.subject);
 
   <section class="section who-section">
     <div class="container">
-      <div class="who-card reveal">
+      <div class="who-card">
         <span class="who-icon"><DomainIcon id={domain.id} /></span>
         <div>
           <p class="eyebrow">Who It's For</p>
@@ -107,5 +104,5 @@ const ctaHref = contactHref(domain.id, domain.cta.subject);
 
   <CtaBand title={`Ready to get started with ${domain.shortTitle}?`} label={domain.cta.label} href={ctaHref} />
 
-  <DomainsOverview eyebrow="Explore More" title="Our other services" text="" exclude={domain.id} />
+  <DomainsOverview title="Our other services" text="" exclude={domain.id} />
 </BaseLayout>

@@ -1,0 +1,20 @@
+---
+// A real project screenshot (desktop + phone) used as an illustration, in the same frame as /work.
+import WorkCover from "./WorkCover.astro";
+import { projects } from "../data/work";
+
+interface Props {
+  slug: string; // a project slug from src/data/work.ts
+}
+
+const { slug } = Astro.props;
+const project = projects.find((p) => p.slug === slug);
+---
+
+{
+  project && (
+    <div class="project-visual reveal" aria-hidden="true">
+      <WorkCover project={project} size="large" />
+    </div>
+  )
+}
