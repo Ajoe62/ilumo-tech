@@ -1,6 +1,6 @@
-// Where Lumi's leads, demo requests and handoffs go: the Google Sheet, an email alert, and
-// the database, all at once. A lead counts as saved if at least one of them worked, so one
-// service being down never loses a lead.
+// Where Lumi's leads, demo requests, handoffs and contact form messages go: the Google Sheet,
+// an email alert, and the database, all at once. A lead counts as saved if at least one of
+// them worked, so one service being down never loses a lead.
 
 import type { Channel } from "./prompt";
 import type { LumiEnv } from "./config";
@@ -10,7 +10,7 @@ export type LeadType = "lead" | "demo" | "handoff";
 
 export interface Lead {
   type: LeadType;
-  channel: Channel;
+  channel: Channel | "form"; // "form" is the contact page
   conversationId: string;
   name?: string;
   phone?: string;
@@ -60,35 +60,37 @@ const escapeHtml = (s: string) =>
 
 export function leadEmail(lead: Lead): { subject: string; html: string; text: string } {
   const who = lead.name || lead.phone || lead.email || "a visitor";
-  const subject = `${TITLES[lead.type]} from Lumi: ${who}${lead.interest ? ` (${lead.interest})` : ""}`;
+  const isForm = lead.channel === "form";
+  const title = isForm ? "New message from the contact form" : TITLES[lead.type];
+  const subject = `${title}${isForm ? "" : " from Lumi"}: ${who}${lead.interest ? ` (${lead.interest})` : ""}`;
   const rows: Array<[string, string | undefined]> = [
     ["Name", lead.name],
     ["Phone / WhatsApp", lead.phone],
     ["Email", lead.email],
     ["Service or product", lead.interest],
     ["School / business", lead.organisation],
-    [lead.type === "handoff" ? "Reason" : "What they need", lead.need],
+    [isForm ? "Message" : lead.type === "handoff" ? "Reason" : "What they need", lead.need],
     ["Conversation summary", lead.summary],
-    ["Channel", lead.channel === "whatsapp" ? "WhatsApp" : "Website chat"],
-    ["Conversation ID", lead.conversationId],
+    ["Channel", isForm ? "Contact form" : lead.channel === "whatsapp" ? "WhatsApp" : "Website chat"],
+    [isForm ? "Reference" : "Conversation ID", lead.conversationId],
   ];
   const filled = rows.filter(([, v]) => v);
   const waLink = lead.phone ? `https://wa.me/${lead.phone.replace(/[^\d]/g, "").replace(/^0/, "234")}` : undefined;
 
   const html = `<div style="font-family:Inter,Arial,sans-serif;color:#3a465a;max-width:560px">
-  <h2 style="font-family:Outfit,Arial,sans-serif;color:#001129;margin:0 0 12px">${escapeHtml(TITLES[lead.type])}</h2>
+  <h2 style="font-family:Outfit,Arial,sans-serif;color:#001129;margin:0 0 12px">${escapeHtml(title)}</h2>
   <table style="border-collapse:collapse;width:100%">
     ${filled
       .map(
         ([k, v]) =>
-          `<tr><td style="padding:6px 10px;border-bottom:1px solid #e4e9f0;color:#66748a;white-space:nowrap;vertical-align:top">${escapeHtml(k)}</td><td style="padding:6px 10px;border-bottom:1px solid #e4e9f0">${escapeHtml(v!)}</td></tr>`,
+          `<tr><td style="padding:6px 10px;border-bottom:1px solid #e4e9f0;color:#66748a;white-space:nowrap;vertical-align:top">${escapeHtml(k)}</td><td style="padding:6px 10px;border-bottom:1px solid #e4e9f0;white-space:pre-line">${escapeHtml(v!)}</td></tr>`,
       )
       .join("\n    ")}
   </table>
   ${waLink ? `<p style="margin:16px 0"><a href="${waLink}" style="background:#1fae88;color:#fff;padding:10px 16px;border-radius:999px;text-decoration:none">Reply on WhatsApp</a></p>` : ""}
-  <p style="color:#66748a;font-size:13px">Sent by Lumi, the ilumo assistant. This lead is also in the Lumi Leads sheet.</p>
+  <p style="color:#66748a;font-size:13px">${isForm ? "Sent from the contact page. Reply to this email to answer the visitor." : "Sent by Lumi, the ilumo assistant. This lead is also in the Lumi Leads sheet."}</p>
 </div>`;
-  const text = `${TITLES[lead.type]}\n\n${filled.map(([k, v]) => `${k}: ${v}`).join("\n")}${waLink ? `\n\nReply on WhatsApp: ${waLink}` : ""}`;
+  const text = `${title}\n\n${filled.map(([k, v]) => `${k}: ${v}`).join("\n")}${waLink ? `\n\nReply on WhatsApp: ${waLink}` : ""}`;
   return { subject, html, text };
 }
 

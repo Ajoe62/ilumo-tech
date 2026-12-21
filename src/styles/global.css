@@ -429,6 +429,9 @@ p { margin: 0 0 1em; }
 .field.invalid textarea { border-color: var(--danger); }
 .form-status { margin: 0; font-size: 0.9rem; color: var(--green); min-height: 1.2em; }
 .form-status.error { color: var(--danger); }
+.contact-form .form-fallback { margin: 0; font-size: 0.9rem; color: var(--gray-700); }
+.form-fallback a { color: var(--blue); text-decoration: underline; }
+.contact-form .btn:disabled { opacity: 0.65; cursor: wait; }
 
 /* ---------- Footer ---------- */
 .site-footer { background: var(--navy-deep); color: var(--on-navy-muted); padding: 4rem 0 0; font-size: 0.95rem; }

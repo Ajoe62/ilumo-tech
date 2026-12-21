@@ -10,7 +10,8 @@ const formatter = new Intl.DateTimeFormat("en-GB", {
 
 export const when = (value: string | Date) => formatter.format(new Date(value));
 
-export const channelLabel = (channel: string) => (channel === "whatsapp" ? "WhatsApp" : "Website");
+export const channelLabel = (channel: string) =>
+  ({ whatsapp: "WhatsApp", form: "Contact form" })[channel] ?? "Website";
 
 export const leadTypeLabel = (type: string) =>
   ({ lead: "Lead", demo: "Demo request", handoff: "Wants a person" })[type] ?? type;

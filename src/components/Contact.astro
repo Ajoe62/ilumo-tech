@@ -20,14 +20,14 @@ const interestLabel = (id: string, title: string) =>
       </ul>
     </div>
 
-    <form class="contact-form" id="contact-form" data-email={contact.email} novalidate>
+    <form class="contact-form" id="contact-form" method="post" novalidate>
       <div class="field">
         <label for="name">Full name</label>
-        <input id="name" name="name" type="text" autocomplete="name" required />
+        <input id="name" name="name" type="text" autocomplete="name" maxlength="100" required />
       </div>
       <div class="field">
         <label for="email">Email address</label>
-        <input id="email" name="email" type="email" autocomplete="email" required />
+        <input id="email" name="email" type="email" autocomplete="email" maxlength="200" required />
       </div>
       <div class="field">
         <label for="interest">I'm interested in</label>
@@ -38,10 +38,19 @@ const interestLabel = (id: string, title: string) =>
       </div>
       <div class="field">
         <label for="message">How can we help?</label>
-        <textarea id="message" name="message" rows="4" required></textarea>
+        <textarea id="message" name="message" rows="4" maxlength="5000" required></textarea>
+      </div>
+      <!-- Spam trap: hidden from people and screen readers, but bots fill it in -->
+      <div hidden>
+        <label for="reference">Leave this empty</label>
+        <input id="reference" name="reference" type="text" tabindex="-1" autocomplete="off" />
       </div>
       <button type="submit" class="btn btn-primary btn-block">Send message</button>
       <p class="form-status" role="status" aria-live="polite"></p>
+      <p class="form-fallback" hidden>
+        You can also reach us at <a href={`mailto:${contact.email}`}>{contact.email}</a> or on
+        <a href={`https://wa.me/${contact.phone.replace("+", "")}`} target="_blank" rel="noopener">WhatsApp</a>.
+      </p>
     </form>
   </div>
 </section>
@@ -51,6 +60,14 @@ const interestLabel = (id: string, title: string) =>
   const interest = document.getElementById("interest") as HTMLSelectElement;
   const message = document.getElementById("message") as HTMLTextAreaElement;
   const formStatus = form.querySelector(".form-status")!;
+  const fallback = form.querySelector<HTMLElement>(".form-fallback")!;
+  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  const openedAt = performance.now();
+
+  const showStatus = (text: string, isError = false) => {
+    formStatus.textContent = text;
+    formStatus.classList.toggle("error", isError);
+  };
 
   // Prefill from links like /contact?interest=digital-media&subject=...
   const params = new URLSearchParams(window.location.search);
@@ -59,32 +76,53 @@ const interestLabel = (id: string, title: string) =>
   const subject = params.get("subject");
   if (subject) message.value = `${subject}: `;
 
-  // Validates, then opens the visitor's email app with the message.
-  // Swap this for a form service (e.g. Formspree) or your own backend when ready.
-  form.addEventListener("submit", (e) => {
+  // Checks the fields, then sends the message to our team through /api/contact.
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    let valid = true;
+    if (button.disabled) return; // already sending
+    fallback.hidden = true;
 
+    let firstInvalid: HTMLElement | undefined;
     ["name", "email", "message"].forEach((id) => {
       const input = document.getElementById(id) as HTMLInputElement;
       const ok = input.value.trim() !== "" && input.checkValidity();
       input.closest(".field")!.classList.toggle("invalid", !ok);
-      if (!ok) valid = false;
+      input.setAttribute("aria-invalid", String(!ok));
+      if (!ok) firstInvalid ??= input;
     });
-
-    if (!valid) {
-      formStatus.textContent = "Please fill in your name, a valid email and your message.";
-      formStatus.classList.add("error");
+    if (firstInvalid) {
+      showStatus("Please fill in your name, a valid email and your message.", true);
+      firstInvalid.focus();
       return;
     }
 
-    const data = new FormData(form);
-    const interestText = interest.options[interest.selectedIndex].text;
-    const subject = `Website enquiry: ${interestText}`;
-    const body = `Name: ${data.get("name")}\nEmail: ${data.get("email")}\nInterest: ${interestText}\n\n${data.get("message")}`;
-    window.location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    button.disabled = true;
+    button.textContent = "Sending…";
+    showStatus("");
 
-    formStatus.classList.remove("error");
-    formStatus.textContent = "Opening your email app… Thank you for reaching out!";
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, elapsedMs: performance.now() - openedAt }),
+        signal: AbortSignal.timeout(30_000),
+      });
+      const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (res.ok && body.ok) {
+        form.reset();
+        showStatus(`Thanks, ${data.name.trim()}. Your message has reached our team. On weekdays we usually reply within 30 minutes.`);
+      } else {
+        showStatus(body.error ?? "We couldn't send your message right now.", true);
+        fallback.hidden = false;
+      }
+    } catch {
+      // No connection, or no answer in time. What they typed stays in the form.
+      showStatus("We couldn't confirm that your message was sent. Please check your connection.", true);
+      fallback.hidden = false;
+    } finally {
+      button.disabled = false;
+      button.textContent = "Send message";
+    }
   });
 </script>

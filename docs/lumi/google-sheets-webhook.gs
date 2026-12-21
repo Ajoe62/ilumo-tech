@@ -15,7 +15,7 @@ const SHEET_NAME = "Leads";
 const COLUMNS = [
   ["timestamp", "Timestamp"],
   ["type", "Type"], // lead | demo | handoff
-  ["channel", "Channel"], // web | whatsapp
+  ["channel", "Channel"], // web | whatsapp | form (contact page)
   ["name", "Name"],
   ["phone", "Phone / WhatsApp"],
   ["email", "Email"],
