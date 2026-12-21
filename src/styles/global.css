@@ -208,18 +208,22 @@ p { margin: 0 0 1em; }
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0;
 }
+/* The incoming clip fades in on top; the outgoing one stays solid underneath until it's done */
+.hero-vid.leaving { opacity: 1; }
+.hero-vid.active { opacity: 1; z-index: 1; transition: opacity 1s ease; }
 .hero-vignette {
   position: absolute;
   inset: 0;
   z-index: 3;
   background:
-    linear-gradient(180deg, rgba(0, 17, 41, 0.8) 0%, rgba(0, 17, 41, 0) 30%),
-    linear-gradient(90deg, rgba(0, 17, 41, 0.88) 0%, rgba(0, 17, 41, 0.45) 55%, rgba(0, 17, 41, 0.1) 100%);
+    linear-gradient(180deg, rgba(0, 17, 41, 0.3) 0%, rgba(0, 17, 41, 0) 30%),
+    linear-gradient(90deg, rgba(0, 17, 41, 0.55) 0%, rgba(0, 17, 41, 0.2) 55%, rgba(0, 17, 41, 0) 100%);
 }
 .hero-content { position: relative; z-index: 5; }
 .hero-content > * { max-width: 46rem; }
-.hero h1 { font-size: clamp(2.75rem, 6.6vw, 5.25rem); }
+.hero h1 { margin: 0; font-size: clamp(2.75rem, 6.6vw, 5.25rem); text-shadow: 0 2px 24px rgba(0, 17, 41, 0.55); }
 
 /* Navy hero treatment, shared by the home hero and inner page heroes */
 .hero,
@@ -229,15 +233,10 @@ p { margin: 0 0 1em; }
 }
 .hero h1,
 .page-hero h1 { color: #fff; }
-.hero .lead,
 .page-hero .lead { color: var(--on-navy); }
-.hero .eyebrow,
 .page-hero .eyebrow { color: var(--on-navy); }
-.hero .eyebrow .num,
 .page-hero .eyebrow .num { background: var(--mint); color: var(--navy); }
-.hero .btn-ghost,
 .page-hero .btn-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.28); }
-.hero .btn-ghost:hover,
 .page-hero .btn-ghost:hover { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.5); }
 .lead { font-size: 1.15rem; max-width: var(--measure); color: var(--text); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 2rem 0 0; }
@@ -269,13 +268,6 @@ p { margin: 0 0 1em; }
 .svc-line p { margin: 0; color: var(--muted); font-size: 0.97rem; line-height: 1.5; }
 .svc-line:hover h3 { color: var(--blue); }
 .svc-line:hover .arrow-icon { stroke: var(--blue); transform: translateX(4px); }
-
-/* ---------- Trust row (under the home hero) ---------- */
-.trust { padding: 1.75rem 0; border-bottom: 1px solid var(--line); }
-.trust-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2.5rem; }
-.trust-label { margin: 0; font-size: 0.85rem; color: var(--muted); }
-.trust-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.6rem 2.25rem; }
-.trust-list li { font-family: var(--font-head); font-weight: 600; font-size: 1.02rem; letter-spacing: -0.01em; color: var(--gray-600); }
 
 /* ---------- Domain detail ---------- */
 .detail-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
@@ -649,7 +641,7 @@ p { margin: 0 0 1em; }
   .home-head { margin-bottom: 1.75rem; }
 }
 @media (max-width: 560px) {
-  .hero { min-height: auto; padding: 4.5rem 0 4rem; }
+  .hero { min-height: 70svh; padding: 4.5rem 0 4rem; }
   .hero-actions .btn { width: 100%; }
   .steps { grid-template-columns: 1fr; gap: 2rem; }
   .step-num { margin-bottom: 1rem; }
@@ -694,7 +686,7 @@ p { margin: 0 0 1em; }
   .contact-grid { grid-template-columns: 1fr; }
   .detail-grid.reverse .detail-copy { order: 0; }
   /* text spans the full width on phones, so darken the whole video */
-  .hero-vignette { background: linear-gradient(180deg, rgba(0, 17, 41, 0.75) 0%, rgba(0, 17, 41, 0.6) 100%); }
+  .hero-vignette { background: rgba(0, 17, 41, 0.5); }
   .detail-visual { min-height: 280px; }
 
   .split-note { grid-template-columns: 1fr; }

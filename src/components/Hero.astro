@@ -1,36 +1,85 @@
 ---
-import { domainHref } from "../data/site";
-
-// One background clip. Swap the file here to change it; the poster shows until it plays
-// (and stays, for visitors who prefer reduced motion).
-const clip = { src: "/videos/hero-1.mp4", poster: "/videos/hero-poster.jpg" };
+// Background clips, played one after another in this order. The poster shows until the first
+// one plays (and stays, for visitors who prefer reduced motion).
+const clips = ["/videos/hero-4.mp4", "/videos/hero-1.mp4", "/videos/hero-2.mp4", "/videos/hero-3.mp4"];
+const poster = "/videos/hero-4-poster.jpg"; // first frame of the first clip
 ---
 
 <section class="hero">
   <div class="hero-video-bg" aria-hidden="true">
-    <video class="hero-vid" muted loop playsinline preload="auto" poster={clip.poster}>
-      <source src={clip.src} type="video/mp4" />
-    </video>
+    {
+      clips.map((src, i) => (
+        <video
+          class:list={["hero-vid", { active: i === 0 }]}
+          src={src}
+          poster={i === 0 ? poster : undefined}
+          preload={i === 0 ? "auto" : "none"}
+          muted
+          playsinline
+        />
+      ))
+    }
   </div>
   <div class="hero-vignette" aria-hidden="true"></div>
 
   <div class="container hero-content">
-    <p class="eyebrow">A technology company in Benin City, Nigeria</p>
-    <h1>Technology that works for people and businesses</h1>
-    <p class="lead">
-      We build AI agents, websites and school platforms, and we stay on to run and improve them.
-      Clients include schools in Benin City, a US university, a consulting firm and a youth foundation.
-    </p>
-    <div class="hero-actions">
-      <a href={domainHref("ai-automation")} class="btn btn-primary">Automate your business</a>
-      <a href="/services" class="btn btn-ghost">Explore what we do</a>
-    </div>
+    <h1>We build AI and software that make work easier.</h1>
   </div>
 </section>
 
 <script>
-  const video = document.querySelector<HTMLVideoElement>(".hero-vid");
-  if (video && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    video.play().catch(() => {});
+  const FADE_S = 1; // keep in step with the .hero-vid transition in global.css
+  const PRELOAD_S = 5; // start downloading the next clip this long before it is needed
+
+  const videos = [...document.querySelectorAll<HTMLVideoElement>(".hero-vid")];
+  let current = 0;
+  let switching = false;
+
+  // Fades to the next clip. A clip that can't play is skipped.
+  async function showNext() {
+    if (switching) return;
+    switching = true;
+    const old = videos[current];
+    for (let step = 1; step <= videos.length; step++) {
+      const index = (current + step) % videos.length;
+      const next = videos[index];
+      try {
+        next.currentTime = 0;
+        await next.play();
+      } catch {
+        continue;
+      }
+      if (next !== old) {
+        // The old clip stays underneath until the new one has fully faded in.
+        old.classList.replace("active", "leaving");
+        next.classList.add("active");
+        setTimeout(() => {
+          old.classList.remove("leaving");
+          old.pause();
+        }, FADE_S * 1000);
+      }
+      current = index;
+      break;
+    }
+    switching = false;
+  }
+
+  if (videos.length && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    videos.forEach((video, i) => {
+      video.addEventListener("timeupdate", () => {
+        if (i !== current || !video.duration) return;
+        const left = video.duration - video.currentTime;
+        const next = videos[(i + 1) % videos.length];
+        if (left < PRELOAD_S && next.preload === "none") {
+          next.preload = "auto";
+          next.load();
+        }
+        if (left < FADE_S) showNext();
+      });
+      video.addEventListener("ended", () => {
+        if (i === current) showNext();
+      });
+    });
+    videos[0].play().catch(() => {});
   }
 </script>
